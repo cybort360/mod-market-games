@@ -1,0 +1,3 @@
+/* Cross-document transitions are disabled. Chromium aborts transitions during fast navigation
+   between lazy-loaded routes, producing page errors even when the content loads successfully. */
+@view-transition { navigation: none; }

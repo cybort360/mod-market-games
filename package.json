@@ -1,0 +1,56 @@
+{
+  "name": "mod-standalone",
+  "version": "0.14.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build-client.ts",
+    "dev": "node scripts/dev.ts",
+    "start": "node src/server/main.ts",
+    "prestart": "npm run build",
+    "typecheck": "tsc -p .",
+    "test": "npm run build && node --test --test-concurrency=1 \"tests/unit/*.test.ts\" \"tests/integration/*.test.ts\"",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "test:e2e": "npm run build && playwright test",
+    "check": "npm run typecheck && npm test && npm run test:e2e",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:import-legacy": "node scripts/import-legacy.ts",
+    "db:up": "docker compose up -d postgres",
+    "solana:check": "node scripts/solana-check.ts",
+    "test:e2e:solana": "npm run build && playwright test -c playwright.solana.config.ts",
+    "perf": "NODE_ENV=production node scripts/build-client.ts && node scripts/perf.ts",
+    "coingecko:check": "node scripts/coingecko-check.ts",
+    "screenshots": "node scripts/screenshots.ts",
+    "test:visual": "npm run build && playwright test -c playwright.visual.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@hugeicons/core-free-icons": "^4.4.0",
+    "@solana-program/memo": "^0.16.0",
+    "@solana-program/system": "^0.16.0",
+    "@solana/kit": "^8.6.0",
+    "@solana/wallet-standard-features": "^1.5.0",
+    "@wallet-standard/app": "^1.1.1",
+    "@wallet-standard/base": "^1.1.1",
+    "@xyflow/react": "^12.12.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  }
+}

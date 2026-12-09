@@ -1,0 +1,12 @@
+node_modules
+dist
+.storage
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+tests
+.claude
+.git
+*.log

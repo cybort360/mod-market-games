@@ -1,0 +1,19 @@
+/* =====================================================================================
+   MOD design system (v0.12) — entry point. Bundled by esbuild into dist/client/style.css (served as /style.css).
+   Midnight indigo + paper white, gold for scores and prices, rise/fall only for market moves.
+   Cascade layers, lowest to highest precedence. Unlayered rules (fonts, page transitions, React Flow
+   overrides) sit above all layers. Reference: docs/DESIGN.md · live catalogue: /mod/styleguide.
+   ===================================================================================== */
+@layer tokens, base, controls, frame, components, pages, games, studio, extras, responsive;
+@import "./tokens.css";
+@import "./base.css";
+@import "./transitions.css";
+@import "./controls.css";
+@import "./frame.css";
+@import "./components.css";
+@import "./pages.css";
+@import "./demo.css";
+@import "./games.css";
+@import "./studio.css";
+@import "./extras.css";
+@import "./responsive.css";

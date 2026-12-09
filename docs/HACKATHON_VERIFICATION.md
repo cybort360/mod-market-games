@@ -1,0 +1,66 @@
+# MOD v0.14 verification
+
+10 December 2026, Africa/Lagos. Local build only, as requested. No public deployment or final submission has been made.
+
+## Built
+
+- `/mod/demo`: two playable liquidity mappings use one resolved snapshot. Only density changes. Game seed 7, Normal difficulty, Sprint and assist-off stay fixed.
+- Course previews use the actual deterministic layout generator, including initial moving-obstacle positions.
+- Sandbox scenarios and optional live CoinGecko data have separate labels. A failed live request removes the previous game and displays an error.
+- “Build your version in Studio” opens an editable guided project. The selected rule carries into Studio. Guided tests start with synthetic Storm, data seed 7 and game seed 7.
+- Save, publish, public play and remix preserve the creator’s rule. The publication banner includes a copy-link action.
+- Original and published play pages explain each bound parameter’s effect beside the game.
+- Duplicated published projects no longer retain the original game ID or stable URL. Publishing a duplicate creates a separate game.
+- Studio market source selectors have accessible names. Cross-document transitions are disabled to prevent Chromium abort errors during fast navigation.
+- README and submission evidence agree on the current version and verification. DEMO_SCRIPT.md provides a 2:50 recording sequence. PLAYTEST.md provides a first-use observation protocol.
+
+## TypeScript and build
+
+`npm run typecheck`: passed. Both development and optimized production client builds succeeded. The final optimized client passed all four comparison and guided-creation browser checks after cross-document transitions were disabled.
+
+## Unit and HTTP integration
+
+`TEST_DATABASE_URL=… npm test`: 152 passed, zero failed, zero skipped. PostgreSQL migrations, immutable publications, account authorization, production gates, competition and Solana verification were included.
+
+The new comparison test checks projected results against the market engine for both rules across Storm, Normal and Quiet. Other inputs and readings stay identical. Additional tests reject unavailable liquidity and verify independent ownership of duplicated projects.
+
+## File-store browser journey
+
+30 passed, zero failed. Two PostgreSQL-only tests skipped in this mode and executed in the PostgreSQL run below.
+
+## PostgreSQL browser journey
+
+32 passed, zero failed, zero skipped. Includes multi-account publishing, feedback, analytics, subsequent releases, moderation, private previews, daily challenges and server-verified winning scores.
+
+The new guided journey checks reload persistence, publication content, public play and the remix parent link. The comparison checks fixed settings, rule switching, mobile play and explicit provider failure.
+
+## Solana browser journey
+
+2 passed. Uses a local mock RPC and real signed wire transactions. Covers wallet linking and sign-in, provenance, disclosed devnet tips, cancellation and failed transactions. These results do not establish a real-network payment or third-party wallet-extension run.
+
+## Desktop and mobile accessibility and visuals
+
+47 passed. One full editor screenshot is intentionally skipped on mobile because graph editing is designed for desktop. Includes automated WCAG 2.2 AA checks on the comparison and guided Studio, in addition to existing pages.
+
+Visual baselines were refreshed for the intended changes after inspection. A second run without snapshot updates also passed 47 checks, with the same mobile workspace skip. Submission screenshots appear in `docs/screenshots/hackathon/`. The actual local comparison and guided editor had zero horizontal overflow at the inspected desktop and mobile sizes.
+
+## Live CoinGecko check
+
+`npm run coingecko:check`: 24 of 25 live readings succeeded. All three games resolved every bound parameter. The six-hour recorded liquidity change correctly needs observations accumulated over time. Seven upstream credits were used during this check, with no backoff reported.
+
+The local browser also resolved the new comparison in Live mode with attribution and retrieval time visible. Provider values vary, so stored screenshots are evidence of a run, rather than expected future values.
+
+## Local preview
+
+`http://127.0.0.1:3300/mod/demo` runs with an isolated PostgreSQL preview database and the configured server-side CoinGecko key. `/api/health/ready` returned `ready`, with storage and client bundle checks true. Payments stay disabled.
+
+Test databases were created specifically for this verification on a separate local PostgreSQL instance. The existing application database and saved publications were not used.
+
+## Still pending
+
+- First-use sessions with people unfamiliar with MOD. Automated playthroughs do not measure enjoyment or comprehension.
+- Recording and reviewing the final demo video.
+- Public repository, hosting and verification from a fresh remote browser. These stay pending under the request to keep the build local.
+- Organizer confirmation for the disclosed shared baseline and any applicable market-data rights. Existing release gates stay in place.
+
+Rubric checked against the [official Consumer Apps listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data) on 10 December 2026. The build focuses on visible data use, a complete creation journey, Solana pool integration and a clear demo.

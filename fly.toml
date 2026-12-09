@@ -1,0 +1,30 @@
+# Alternative host. `fly launch --no-deploy --copy-config`, attach Fly Postgres, set secrets, then `fly deploy`.
+app = "mod-game-platform"
+primary_region = "ams"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = "node scripts/migrate.ts"
+  strategy = "rolling"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  TRUST_PROXY = "true"
+  PAYMENTS_MODE = "disabled"
+  MARKET_DATA_LICENSE = "unconfirmed"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"   # persistent process: in-memory ingestion cache, limiters, maintenance sweep
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/api/health/ready"

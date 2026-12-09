@@ -1,0 +1,44 @@
+/* Buttons and form controls. */
+@layer controls {
+/* ---------- Buttons: pills. Paper = primary, hairline = secondary, gold = game actions ---------- */
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent;
+  background: var(--paper); color: var(--night); font: inherit; font-weight: 600; font-size: 14px; letter-spacing: -.005em; cursor: pointer;
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
+  white-space: nowrap; text-decoration: none;
+}
+button:hover:not(:disabled), .button:hover { background: #fff; color: var(--night); }
+button:active:not(:disabled), .button:active { transform: scale(.98); }
+button.secondary, .button.secondary { background: transparent; color: var(--paper); border-color: var(--hair-strong); }
+button.secondary:hover:not(:disabled), .button.secondary:hover { background: rgba(238, 240, 248, .06); border-color: rgba(238, 240, 248, .3); color: #fff; }
+.button.ghost, button.ghost { background: transparent; color: var(--mist); border-color: transparent; }
+.button.ghost:hover, button.ghost:hover:not(:disabled) { background: rgba(238, 240, 248, .06); color: var(--paper); }
+.button.amber, button.amber { background: var(--gold); color: #1B1405; }
+.button.amber:hover, button.amber:hover:not(:disabled) { background: #F2C96D; color: #1B1405; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.small, .button.small { min-height: 34px; padding: 0 14px; font-size: 13px; }
+button.big, .button.big { min-height: 52px; padding: 0 28px; font-size: 15px; }
+button.big { width: 100%; }
+.button.big { width: auto; }
+.iconbtn { width: 44px; padding: 0; }
+
+/* ---------- Forms ---------- */
+input, select, textarea {
+  width: 100%; font: inherit; font-size: 14px; color: var(--paper); background: var(--well);
+  border: 1px solid var(--hair-strong); border-radius: var(--r-sm); padding: 10px 12px; min-height: 42px;
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+input::placeholder, textarea::placeholder { color: var(--dim); }
+input:hover, select:hover, textarea:hover { border-color: rgba(238, 240, 248, .26); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--paper); box-shadow: 0 0 0 4px rgba(238, 240, 248, .1); }
+select { appearance: none; padding-right: 34px; background: var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A4A9C4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; }
+input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--gold); }
+input[type="range"] { padding: 0; min-height: 0; accent-color: var(--gold); background: transparent; border: 0; box-shadow: none; }
+input[aria-invalid="true"], .invalid-field { border-color: var(--fall); }
+textarea { resize: vertical; min-height: 76px; }
+textarea.code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; min-height: 320px; }
+label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--mist); }
+.check { display: flex; align-items: center; gap: var(--s2); font-size: 13.5px; }
+.fieldgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); align-items: end; }
+}

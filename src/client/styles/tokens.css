@@ -1,0 +1,46 @@
+/* Fonts (self-hosted, OFL-1.1) and design tokens. @font-face stays outside layers. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+@layer tokens {
+:root {
+  color-scheme: dark;
+  /* brand palette */
+  --night: #0F1226;        /* page */
+  --deep: #161A33;         /* panels, menus */
+  --lift: #1D2242;         /* rows, chips, hover */
+  --well: #0B0E1E;         /* inputs, canvases */
+  --paper: #EEF0F8;        /* text, primary buttons */
+  --mist: #A4A9C4;         /* secondary text: 7.4:1 on night */
+  --dim: #8E94B4;          /* tertiary text: 5.6:1 on deep */
+  --gold: #E9BC5A;         /* scores, prices, game actions */
+  --gold-soft: #F3D9A0;
+  --rise: #4FD1B2;         /* market up, success, live */
+  --fall: #FF7A90;         /* market down, errors */
+  --sky: #9FB4FF;          /* numbers / data ports, code */
+  --hair: rgba(238, 240, 248, .08);
+  --hair-strong: rgba(238, 240, 248, .16);
+  /* legacy names, kept so every surface inherits the system */
+  --ink: var(--night); --surface: var(--deep); --raised: var(--lift); --sunken: var(--well);
+  --line: var(--hair); --line-strong: var(--hair-strong);
+  --fg: var(--paper); --muted: var(--mist); --faint: var(--dim);
+  --violet: var(--paper); --violet-hi: var(--sky); --violet-ink: var(--night);
+  --amber: var(--gold); --amber-soft: var(--gold-soft); --teal: var(--rise); --ember: var(--fall);
+  --accent: var(--sky);      /* per-game override hook (spec appearance.accent) */
+  --accent-ink: var(--night);
+  --good: var(--rise); --bad: var(--fall);
+  /* type */
+  --font-display: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* spacing (4px grid) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 56px; --s8: 96px; --s9: 144px;
+  /* radii by hierarchy: controls, panels, artwork */
+  --r-sm: 8px; --r: 16px; --r-art: 24px; --rad: 16px;
+  --shadow: 0 30px 80px -30px rgba(3, 4, 12, .9), 0 0 0 1px var(--hair);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --max: 1240px;
+  font-family: var(--font-body);
+}
+}

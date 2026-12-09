@@ -1,0 +1,60 @@
+/* Breakpoints last, so they refine every layer above. */
+@layer responsive {
+/* ---------- Responsive ---------- */
+@media (max-width: 1599px) { .warsgrid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) {
+  .ws-main { grid-template-columns: 1fr; height: auto; }
+  .ws-canvas { height: 440px; }
+  .workflow { grid-template-columns: 1fr; }
+  .flagship { grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  .searchbar { grid-template-columns: 1fr 1fr 1fr; }
+  .searchbar label:first-child { grid-column: 1 / -1; }
+  .stage-bar { grid-template-columns: 1fr; gap: var(--s3); }
+  .stage-bar > .button { justify-self: start; }
+}
+@media (max-width: 900px) {
+  .shell-main, .citygrid, .warsgrid, .detailgrid, .featured { grid-template-columns: 1fr; }
+  .objectives { position: static; }
+  .studio { grid-template-columns: 1fr; }
+  .game-hero .scrim { grid-template-columns: 1fr; }
+  .game-hero .actions { justify-items: start; }
+  .feature-side { grid-template-columns: 1fr 1fr; }
+  .feature-side a { grid-template-columns: 1fr; }
+  .dailies { grid-template-columns: 1fr; }
+  .section-head.lead { grid-template-columns: 1fr; gap: var(--s3); }
+  .section-head.lead p { justify-self: start; }
+  .dashgame { grid-template-columns: 1fr; }
+  .dashgame > .cover { aspect-ratio: 16 / 7; }
+}
+@media (max-width: 720px) {
+  .flagship { grid-template-columns: 1fr; gap: var(--s4); }
+  .flagship:nth-child(even) .cover { order: 0; }
+  .flagships { gap: var(--s7); }
+  .section { margin-top: var(--s7); }
+  .appgrid { grid-template-columns: 1fr; }
+  .panel:not(.overlay > .panel, .workspace .panel, .databar) { padding: var(--s4); } /* layered: must not override those more specific panels */
+  .searchbar { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s5) var(--s3); }
+  .feature-main { min-height: 0; }
+  .chartrow { grid-template-columns: 1fr 1fr auto; }
+  .stat b { font-size: 22px; }
+  .stage { min-height: 0; }
+  .stage-art { inset: 0 0 auto 0; height: min(58vw + 120px, 420px); }
+  .stage::before { background: linear-gradient(0deg, var(--night) calc(100% - min(58vw + 120px, 420px)), rgba(15, 18, 38, .2) calc(100% - min(58vw + 120px, 420px) + 140px), rgba(15, 18, 38, 0) 100%); }
+  .stage-copy { padding: calc(min(58vw + 120px, 420px) - 64px) var(--s4) var(--s5); }
+  .stage-copy h1 { font-size: clamp(44px, 12vw, 64px); }
+  .stage-bar { padding: var(--s4); }
+  .stage-switch > span { display: none; }
+  .chain { font-size: 13px; }
+  .chain strong { font-size: 19px; }
+  .foot-in { padding-left: var(--s4); padding-right: var(--s4); }
+  .game-hero, .feature-main { display: block; min-height: 0; }
+  .game-hero > .cover, .feature-main .cover { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 10; }
+  .game-hero .scrim, .feature-main .scrim { background: var(--deep); padding: var(--s5) var(--s4); }
+}
+@media (max-width: 420px) {
+  .fieldgrid { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  .hero-actions .button { flex: 1; }
+}
+}

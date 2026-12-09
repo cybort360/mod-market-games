@@ -1,0 +1,17 @@
+# Local PostgreSQL for development. `npm run db:up`, then set
+# DATABASE_URL=postgres://mod:mod@127.0.0.1:5432/mod in .env
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mod
+      POSTGRES_PASSWORD: mod
+      POSTGRES_DB: mod
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [modpg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mod"]
+      interval: 5s
+      retries: 10
+volumes:
+  modpg:

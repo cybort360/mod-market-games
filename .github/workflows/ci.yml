@@ -1,0 +1,90 @@
+# CI/CD for MOD. Not yet executed: this directory has no git remote (see BUILD_STATUS.md).
+# Pull requests: typecheck, unit + integration (PostgreSQL), browser suites, Docker build + container smoke test.
+# main: the same, then deploy to Railway (needs the RAILWAY_TOKEN secret and the `production` environment).
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: mod, POSTGRES_PASSWORD: mod, POSTGRES_DB: mod_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mod" --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://mod:mod@localhost:5432/mod_test
+      E2E_DATABASE_URL: postgres://mod:mod@localhost:5432/mod_test
+      PGPASSWORD: mod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Validate environment schema (production rules)
+        run: node -e "import('./src/platform/env.ts').then(m=>{try{m.loadEnv({NODE_ENV:'production'});process.exit(1)}catch(e){console.log('production env without secrets is rejected:',e.message)}})"
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests (file store)
+        run: E2E_DATABASE_URL= npm run test:e2e
+      - name: Browser tests (PostgreSQL)
+        run: |
+          psql -h localhost -U mod -d mod_test -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+          npx playwright test
+      - name: Browser tests (Solana devnet mode, mock RPC)
+        run: |
+          psql -h localhost -U mod -d mod_test -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+          npx playwright test -c playwright.solana.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: test-results, retention-days: 7 }
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: mod, POSTGRES_PASSWORD: mod, POSTGRES_DB: mod }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U mod" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mod:${{ github.sha }} .
+      - name: Container smoke test (migrate, start in production mode, probe)
+        run: |
+          KEY="$(openssl genpkey -algorithm ed25519)"
+          DB=postgres://mod:mod@localhost:5432/mod
+          docker run --rm --network host -e DATABASE_URL=$DB mod:${{ github.sha }} node scripts/migrate.ts
+          docker run -d --name mod --network host -e DATABASE_URL=$DB -e PUBLIC_ORIGIN=https://ci.example \
+            -e ATTESTOR_PRIVATE_KEY="$KEY" -e PORT=8080 mod:${{ github.sha }}
+          for i in $(seq 1 30); do curl -fs localhost:8080/api/health/ready && break; sleep 1; done
+          curl -fsI localhost:8080/mod | grep -i strict-transport-security
+          curl -fs localhost:8080/api/config | grep '"paymentsMode":"disabled"'
+          docker logs mod
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: [test, image]
+    runs-on: ubuntu-latest
+    environment: production   # require a reviewer in repo settings → Environments
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g @railway/cli
+      - name: Deploy (migrations run as the pre-deploy command in railway.json)
+        run: railway up --service mod --ci
+        env: { RAILWAY_TOKEN: "${{ secrets.RAILWAY_TOKEN }}" }
+      - name: Verify the public app
+        env: { PUBLIC_URL: "${{ vars.PUBLIC_URL }}" }
+        run: |
+          for i in $(seq 1 30); do curl -fs "$PUBLIC_URL/api/health/ready" && break; sleep 10; done
+          curl -fs "$PUBLIC_URL/api/health/ready" | grep '"status":"ready"'
+          curl -fsI "$PUBLIC_URL/mod" | grep -i strict-transport-security

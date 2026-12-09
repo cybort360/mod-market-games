@@ -1,0 +1,34 @@
+/* Gameplay shell and per-game identities. */
+@layer games {
+/* ---------- Gameplay shell ---------- */
+.shell { position: relative; display: grid; gap: var(--s4); }
+.shell-bar { align-items: end; padding: var(--s3) var(--s4); border: 1px solid var(--hair); border-radius: var(--r); background: transparent; }
+.shell-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s5); align-items: start; }
+.objectives { position: sticky; top: 88px; }
+.objective { display: grid; gap: 6px; margin-bottom: var(--s3); }
+.objective.done small { color: var(--rise); }
+.objective.failure-guard .bar { background: var(--gold); }
+.gameview { position: relative; border-radius: var(--r); overflow: hidden; background: var(--well); box-shadow: 0 0 0 1px var(--hair); }
+.gameview svg, canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.buildlist { display: grid; gap: var(--s2); }
+.buildrow { display: grid; grid-template-columns: 1fr; gap: var(--s2); align-items: center; border-bottom: 1px solid var(--hair); padding-bottom: var(--s2); }
+@media (min-width: 1680px) { .buildrow { grid-template-columns: 1fr auto; } }
+.event { border-color: var(--gold); }
+.warsgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.warsmap svg { width: 100%; height: auto; display: block; }
+.territory { cursor: pointer; }
+.territory:focus { outline: none; }
+.territory:focus polygon, .territory:hover polygon { stroke: #fff7e6; stroke-width: 3; }
+.arcadeview { position: relative; }
+.arc-banner { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -.01em; color: var(--gold); pointer-events: none; text-shadow: 0 2px 12px #000; }
+.hold { touch-action: none; user-select: none; min-width: 88px; min-height: 52px; }
+/* per-game identities */
+.shell.city { --accent: var(--gold); }
+.shell.arcade { --accent: #7fe7ff; }
+.shell.wars { --accent: #E7C08A; }
+.shell.wars .panel { background: #17150f; border-color: #3a3324; }
+.shell.wars h2, .shell.wars h3 { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; letter-spacing: -.01em; }
+.shell.arcade .stat b { color: #DDF8FF; }
+.shell.city .stat b { color: var(--gold-soft); }
+.contrast { --paper: #ffffff; --fg: #ffffff; --mist: #dcdcdc; --muted: #dcdcdc; --hair: #9a9a9a; --line: #9a9a9a; --deep: #000; --surface: #000; --lift: #111; --raised: #111; --night: #000; --ink: #000; --well: #000; --sunken: #000; }
+}
