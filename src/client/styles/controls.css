@@ -42,3 +42,47 @@ label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(-
 .check { display: flex; align-items: center; gap: var(--s2); font-size: 13.5px; }
 .fieldgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); align-items: end; }
 }
+
+@layer controls {
+/* Keep form text and selection states consistent with the indigo/gold system. */
+select { font-weight: 550; line-height: 1.45; cursor: pointer; min-inline-size: 0; }
+select:focus-visible { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 188, 90, .14); }
+select:disabled { opacity: .48; cursor: not-allowed; }
+option { color: var(--paper); background: var(--deep); font-family: var(--font-body); }
+option:disabled { color: var(--dim); }
+
+/* Browser-owned selection preserves form, keyboard and React behavior. Supporting browsers
+   expose the picker in the top layer, so long menus escape Studio's scroll panels. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  select:not([multiple]):not([size]) { align-items: center; }
+  select::picker-icon { display: none; }
+  select:open { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 188, 90, .1); }
+  select::picker(select) {
+    color-scheme: dark;
+    background: var(--deep); color: var(--paper);
+    border: 1px solid #343B5D; border-radius: 12px;
+    padding: 6px; margin-block: 6px;
+    min-inline-size: anchor-size(width);
+    max-inline-size: min(520px, calc(100vw - 24px));
+    max-block-size: min(360px, 60svh);
+    box-shadow: 0 18px 48px rgba(3, 4, 12, .55);
+    font: 550 14px / 1.45 var(--font-body);
+    scrollbar-width: thin; scrollbar-color: #4A5275 var(--deep);
+    overflow: auto;
+  }
+  select option {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 12px; min-block-size: 42px;
+    border-radius: 7px; white-space: normal; overflow-wrap: anywhere;
+    color: var(--paper); background: transparent;
+    font: inherit; cursor: pointer;
+  }
+  select option:not(:disabled):is(:hover, :focus) { background: var(--lift); outline: none; }
+  select option:checked { background: rgba(233, 188, 90, .1); color: var(--gold-soft); }
+  select option::checkmark { order: 1; margin-inline-start: auto; color: var(--gold); content: '✓'; }
+  select option:disabled { color: var(--dim); cursor: not-allowed; }
+  select optgroup { padding: 8px 6px 4px; color: var(--mist); font-weight: 650; }
+}
+}

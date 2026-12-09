@@ -30,12 +30,12 @@ export function styleguide(main: HTMLElement): void {
   const colours = `<div class="sg-swatches">${COLOURS.map(([name, hex, use]) => { const onNight = contrast(hex, '#0F1226'); return `<div class="sg-swatch"><span class="sg-chip" style="background:${hex}"></span><b>${name}</b><code>${hex}</code><small>${use}</small><small class="muted">${['--night', '--deep', '--lift', '--well'].includes(name) ? 'Surface' : `${onNight.toFixed(1)}:1 on night`}</small></div>`; }).join('')}</div>`;
 
   const type = `<div class="stack sg-type">
-    <div><small class="muted">Display, Bricolage Grotesque 700, landing headline</small><p class="display sg-t1">The market is your game engine.</p></div>
+    <div><small class="muted">Display, Space Grotesk 700, landing headline</small><p class="display sg-t1">The market is your game engine.</p></div>
     <div><small class="muted">h1, 40–72px</small><h1>Market City</h1></div>
     <div><small class="muted">h2, 28–40px</small><h2>Three originals, three worlds</h2></div>
-    <div><small class="muted">h3, Geist 600, 18px</small><h3>Make one in an afternoon</h3></div>
+    <div><small class="muted">h3, Manrope 600, 18px</small><h3>Make one in an afternoon</h3></div>
     <div><small class="muted">Lede, 18px</small><p class="lede" style="margin:0">Play games whose worlds are built from market data, then build your own in a visual rules editor.</p></div>
-    <div><small class="muted">Body, Geist 400, 15px</small><p>Each one reads different market signals. Numbers use tabular figures: 1,204.50 / 98.10 / 7.00.</p></div>
+    <div><small class="muted">Body, Manrope 450, 15px</small><p>Each one reads different market signals. Numbers use tabular figures: 1,204.50 / 98.10 / 7.00.</p></div>
     <div><small class="muted">Small and code</small><p><small>Sandbox scenario data: synthetic and labelled.</small> <code>mo.solana-trending.liquidity</code></p></div></div>`;
 
   const buttons = `<div class="stack"><div class="row"><button>Primary</button><button class="secondary">Secondary</button><button class="ghost">Ghost</button><button class="amber">${icon(I.play)} Game action</button><button disabled>Disabled</button></div>
@@ -63,7 +63,7 @@ export function styleguide(main: HTMLElement): void {
 
   const sections: [string, string, string, string][] = [
     ['colour', 'Colour', 'Midnight indigo and paper white, gold for scores and prices, rise and fall only for market moves.', colours],
-    ['type', 'Type', 'Bricolage Grotesque for display, Geist for everything else. Sentence case throughout.', type],
+    ['type', 'Type', 'Space Grotesk for display, Manrope for body and controls. Sentence case throughout.', type],
     ['buttons', 'Buttons', 'Pills. Paper is primary, hairline is secondary, gold is reserved for game actions.', buttons],
     ['forms', 'Forms', 'Well background, hairline border, paper focus halo.', forms],
     ['status', 'Status and feedback', 'Every state is explained in plain language. Nothing is ever silently substituted.', status],

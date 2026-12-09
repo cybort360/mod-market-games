@@ -36,11 +36,11 @@ Legacy names (`--ink`, `--surface`, `--violet`, `--amber`, `--teal`, `--ember`, 
 
 | Role | Face | Notes |
 |---|---|---|
-| Display | **Bricolage Grotesque** 600–800 | Page and game titles, hero, big numbers. Tracking −0.03 to −0.045em, line-height ~1. |
-| Body / UI | **Geist** 400–600 | 15px body, tabular figures for numbers. |
+| Display | **Space Grotesk** 500–700 | Page and game titles, hero, big numbers. Tracking −0.03 to −0.045em, line-height ~1. |
+| Body / UI | **Manrope** 450–650 | 15px body, tabular figures for numbers. |
 | Mono | **Geist Mono** | Code and node port types only. |
 
-- **Hosting:** all three fonts are OFL-1.1 and come from `@fontsource-variable/*` 5.3.0. The build copies the Latin variable-weight woff2 files and their licences to `dist/client/fonts/`. `src/server/static.ts` serves them from an allowlist (`fonts/<name>.woff2`, `fonts/LICENSE-<name>.txt`) with immutable caching. The CSP is unchanged.
+- **Hosting:** all three fonts are OFL-1.1 and come from `@fontsource-variable/*`. The build copies the Latin variable-weight woff2 files and their licences to `dist/client/fonts/`. `src/server/static.ts` serves them from an allowlist (`fonts/<name>.woff2`, `fonts/LICENSE-<name>.txt`) with immutable caching. The CSP is unchanged.
 - **Scale (fluid with `clamp`):**
   - landing headline: 48–104px
   - flagship titles: 40–60px
@@ -50,6 +50,12 @@ Legacy names (`--ink`, `--surface`, `--violet`, `--amber`, `--teal`, `--ember`, 
   - body: 15px
   - labels: 12–13px
 - **Case:** sentence case everywhere. Small labels have no caps or tracking. The one exception is the Narrative Wars in-game HUD, which keeps its military caps as part of that game's identity.
+
+## Dropdown menus
+
+Dropdowns use indigo surfaces, paper text, gold selection marks and a visible gold focus ring. Long option names wrap within a scrollable menu capped to the viewport. Studio menus render above scroll panels.
+
+The implementation uses native select semantics with [customizable select styling](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select) in supporting browsers. Other browsers keep dark native menus. Keyboard selection, disabled options, form values and React change events retain browser behavior. Arcade keyboard shortcuts ignore form and picker focus.
 
 ## Spacing, shape and motion
 

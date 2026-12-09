@@ -64,3 +64,14 @@ Test databases were created specifically for this verification on a separate loc
 - Organizer confirmation for the disclosed shared baseline and any applicable market-data rights. Existing release gates stay in place.
 
 Rubric checked against the [official Consumer Apps listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data) on 10 December 2026. The build focuses on visible data use, a complete creation journey, Solana pool integration and a clear demo.
+
+
+## Typography and dropdown refinement, 10 December
+
+Space Grotesk replaces Bricolage for display text. Manrope replaces Geist for body text and controls. Fonts and licences are self-hosted, and preload URLs match the new files. Geist Mono stays for code.
+
+Open dropdown menus follow the indigo and gold theme in supporting browsers, with dark native fallbacks elsewhere. Pointer, Escape, arrow-key selection and disabled-option behavior passed the new browser regression. Arcade previews no longer intercept keys from focused form controls or pickers.
+
+TypeScript and the optimized build passed. Nine targeted browser checks passed, covering menu interaction, guided publishing, remixing and mobile gameplay. Eight asset and production-hardening tests passed. Submission screenshots and visual baselines were refreshed for the typography change.
+
+The final visual and accessibility run passed 47 checks against the refreshed baselines without updating them. The existing desktop-only workspace capture was skipped on mobile.

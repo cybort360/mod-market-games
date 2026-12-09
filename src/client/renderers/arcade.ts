@@ -110,6 +110,11 @@ export const arcadeRenderer: GameRenderer = {
     const resume = () => { if ((ctl.state as ArcadeState).status.phase !== 'playing') return; playing = true; last = 0; acc = 0; startBtn.textContent = 'Pause'; msg.textContent = 'Run in progress'; raf = requestAnimationFrame(frame); };
     startBtn.onclick = () => (playing ? pause() : resume());
     const keys = (down: boolean) => (e: KeyboardEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      // Form controls and open pickers own their keys, even while a game preview is mounted.
+      if (e.defaultPrevented || target?.closest('input, select, option, textarea, [contenteditable], [role="dialog"]')) {
+        held.up = false; held.down = false; return;
+      }
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w') { held.up = down; e.preventDefault(); }
       else if (k === 'arrowdown' || k === 's') { held.down = down; e.preventDefault(); }

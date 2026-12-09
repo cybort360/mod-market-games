@@ -10,7 +10,7 @@ mkdirSync('dist/client', { recursive: true });
 copyFileSync('node_modules/@xyflow/react/dist/style.css', 'dist/client/xyflow.css');
 // Self-hosted fonts (OFL-1.1, latin subset, variable weight) and their licences: no third-party font requests.
 mkdirSync('dist/client/fonts', { recursive: true });
-for (const [pkg, out] of [['bricolage-grotesque', 'bricolage'], ['geist', 'geist'], ['geist-mono', 'geist-mono']] as const) {
+for (const [pkg, out] of [['space-grotesk', 'space-grotesk'], ['manrope', 'manrope'], ['geist-mono', 'geist-mono']] as const) {
   copyFileSync(`node_modules/@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`, `dist/client/fonts/${out}.woff2`);
   copyFileSync(`node_modules/@fontsource-variable/${pkg}/LICENSE`, `dist/client/fonts/LICENSE-${out}.txt`);
 }
