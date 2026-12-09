@@ -75,3 +75,10 @@ Open dropdown menus follow the indigo and gold theme in supporting browsers, wit
 TypeScript and the optimized build passed. Nine targeted browser checks passed, covering menu interaction, guided publishing, remixing and mobile gameplay. Eight asset and production-hardening tests passed. Submission screenshots and visual baselines were refreshed for the typography change.
 
 The final visual and accessibility run passed 47 checks against the refreshed baselines without updating them. The existing desktop-only workspace capture was skipped on mobile.
+
+
+## MOD logo, 10 December
+
+A modular M and outlined Space Grotesk wordmark replace the earlier line-and-dot mark in the header, footer and favicon. The identity includes editable dark, light and single-color SVGs, a standalone symbol, transparent PNGs, and a review sheet under `docs/brand/`. The SVG exports and inline website logo share one source in `src/brand.ts`.
+
+TypeScript and the optimized build passed. Nine asset and hardening tests passed, including the new explicit logo-route allowlist and SVG content type checks. Desktop and mobile browser checks found two correctly rendered logo placements, no page errors and no horizontal overflow. Home navigation and all five SVG routes worked. The visual and accessibility suite passed 47 checks after refreshing the intended logo changes, with the existing desktop-only workspace capture skipped on mobile.

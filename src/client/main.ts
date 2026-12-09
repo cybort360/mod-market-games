@@ -1,3 +1,4 @@
+import { brandLogo } from '../brand.ts';
 import { api, type PublicUser } from './api.ts';
 import { esc, h } from './ui.ts';
 import { I, icon } from './icons.ts';
@@ -7,17 +8,17 @@ const [, route = '', id = ''] = location.pathname.split('/').filter(Boolean);
 document.title = 'MOD — The market is your game engine';
 const NAV_ICON = { discover: I.discover, studio: I.studio, market: I.market, shop: I.shop, dashboard: I.dashboard, admin: I.admin, me: I.user } as const;
 const navIcon = (k: keyof typeof NAV_ICON) => icon(NAV_ICON[k], { size: 18 });
-const mark = '<svg class="brand-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24V5l9.5 12L22 5v19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="33" cy="20.5" r="3.6" fill="#E9BC5A"/></svg>';
+const mark = brandLogo();
 const nav = (href: string, label: string, r: string, k: keyof typeof NAV_ICON, extra = '') => `<a href="${href}" ${route === r ? 'class="active" aria-current="page"' : ''} ${extra}>${navIcon(k)}<span>${label}</span></a>`;
 const links = () => `${nav('/mod', 'Discover', '', 'discover')}${nav('/mod/studio', 'Studio', 'studio', 'studio')}${nav('/mod/market', 'Market', 'market', 'market')}${nav('/mod/shop', 'Shop', 'shop', 'shop')}`;
 const ext = (href: string, label: string) => `<a href="${href}" target="_blank" rel="noreferrer">${label}</a>`;
 
 root.innerHTML = `<a class="skip" href="#main">Skip to content</a><div class="app route-${route || 'home'}">
-  <header class="topbar"><div class="topbar-in"><a class="brand" href="/mod" aria-label="MOD home">${mark}<span class="brand-word">MOD</span></a>
+  <header class="topbar"><div class="topbar-in"><a class="brand" href="/mod" aria-label="MOD home">${mark}</a>
     <nav class="primary" aria-label="Main">${links()}<span id="nav-user" class="navgroup"></span></nav>
     <div class="topbar-end"><span class="datastate"><span class="dot demo" id="config-dot"></span><span id="config">Sandbox ready</span></span><a href="/mod/account" id="account-link" class="account-chip ${route === 'account' || route === 'signup' || route === 'me' ? 'active' : ''}">Sign in</a></div></div></header>
   <div class="content"><main class="wrap" id="main" tabindex="-1"></main>
-  <footer class="foot"><div class="foot-in"><div class="foot-brand"><a class="brand" href="/mod" aria-label="MOD home">${mark}<span class="brand-word">MOD</span></a><p>Games whose worlds are built from market data. Play, create, publish and remix.</p></div>
+  <footer class="foot"><div class="foot-in"><div class="foot-brand"><a class="brand" href="/mod" aria-label="MOD home">${mark}</a><p>Games whose worlds are built from market data. Play, create, publish and remix.</p></div>
     <div class="foot-col"><b>Data</b>${ext('https://www.coingecko.com', 'Powered by CoinGecko')}${ext('https://www.coingecko.com/en/api', 'Data by CoinGecko API')}${ext('https://www.geckoterminal.com', 'On-chain data provided by GeckoTerminal')}</div>
     <div class="foot-col"><b>Ground rules</b><span>No real-money transactions</span><span>No token, wagering or chance-based paid rewards</span><span>Nothing here is financial advice</span></div>
     <p class="foot-note">Sandbox data is synthetic. Live responses require a server API key. Published content is versioned and immutable; creator names are verified only when published from a signed-in account.</p></div></footer></div>

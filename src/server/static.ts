@@ -6,7 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AppError } from '../platform/errors.ts';
 import { SECURITY_HEADERS } from '../platform/http.ts';
 
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.map': 'application/json; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.map': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const MAX_CACHED = 64; // bounded asset cache (the bundle has ~10 files)
 
 interface Entry { raw: Buffer; br: Buffer; gz: Buffer; etag: string }
@@ -23,6 +23,7 @@ export function createStaticAssets(root: string, options: { cache: boolean; sour
     'style.css': path.join(root, 'dist/client/style.css'), // bundled from src/client/styles/
     'main.js': path.join(root, 'dist/client/main.js'),
     'xyflow.css': path.join(root, 'dist/client/xyflow.css'),
+    ...Object.fromEntries(['mod-logo.svg', 'mod-logo-light.svg', 'mod-logo-mono.svg', 'mod-symbol.svg', 'favicon.svg', 'LICENSE-Space-Grotesk.txt'].map((name) => [`brand/${name}`, path.join(root, 'dist/client/brand', name)])),
     ...(sourceMaps ? { 'main.js.map': path.join(root, 'dist/client/main.js.map') } : {}),
   };
   /** Code-split chunks emitted by the bundler: strict name pattern, served only from dist/client/chunks. */

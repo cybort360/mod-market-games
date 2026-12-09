@@ -24,7 +24,8 @@
     "perf": "NODE_ENV=production node scripts/build-client.ts && node scripts/perf.ts",
     "coingecko:check": "node scripts/coingecko-check.ts",
     "screenshots": "node scripts/screenshots.ts",
-    "test:visual": "npm run build && playwright test -c playwright.visual.config.ts"
+    "test:visual": "npm run build && playwright test -c playwright.visual.config.ts",
+    "brand:export": "node scripts/export-brand.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

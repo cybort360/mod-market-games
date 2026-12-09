@@ -1,13 +1,17 @@
 // Bundles src/client/main.ts (and the shared game/spec/market modules it imports) for the browser.
 import * as esbuild from 'esbuild';
+import { brandAssets } from '../src/brand.ts';
 
 const watch = process.argv.includes('--watch');
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 // The studio (React + React Flow) is code-split into its own chunk and only loads on /mod/studio.
 rmSync('dist/client', { recursive: true, force: true });
 mkdirSync('dist/client', { recursive: true });
 copyFileSync('node_modules/@xyflow/react/dist/style.css', 'dist/client/xyflow.css');
+mkdirSync('dist/client/brand', { recursive: true });
+for (const [name, svg] of Object.entries(brandAssets())) writeFileSync(`dist/client/brand/${name}`, svg);
+copyFileSync('node_modules/@fontsource-variable/space-grotesk/LICENSE', 'dist/client/brand/LICENSE-Space-Grotesk.txt');
 // Self-hosted fonts (OFL-1.1, latin subset, variable weight) and their licences: no third-party font requests.
 mkdirSync('dist/client/fonts', { recursive: true });
 for (const [pkg, out] of [['space-grotesk', 'space-grotesk'], ['manrope', 'manrope'], ['geist-mono', 'geist-mono']] as const) {

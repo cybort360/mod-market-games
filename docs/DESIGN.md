@@ -14,6 +14,12 @@ MOD should feel like a premium product people trust on sight: calm, confident, s
 5. **Every game keeps its identity** inside its art and shell. The platform frame stays neutral.
 6. **State is always explained.** Loading, empty, error, stale and validation states each have a defined treatment and plain-language copy. Data-mode labels, CoinGecko attribution and historical-proxy tags are always visible.
 
+## Logo
+
+The MOD monogram uses a filled, modular M with a separated gold segment. The wordmark uses outlined Space Grotesk 700, so exported SVGs do not depend on installed fonts. The header and footer share `src/brand.ts` with the generated favicon and downloadable assets.
+
+Exports live in `docs/brand/`: dark-surface, light-surface and single-color lockups, a standalone symbol, transparent PNGs, and a review sheet. Run `npm run brand:export` to regenerate the SVG exports from the source. The regular build generates the same assets under `/brand/` using an explicit server allowlist. The Space Grotesk licence accompanies the exports.
+
 ## Colour tokens
 
 | Token | Value | Use | Contrast |

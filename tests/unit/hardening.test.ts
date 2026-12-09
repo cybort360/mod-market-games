@@ -158,3 +158,18 @@ test('font assets: allowlisted woff2 + licences only, served as fonts with immut
   assert.match(String(res.headers['Cache-Control']), /immutable/);
   assert.equal(res.headers['Content-Encoding'], undefined, 'woff2 is already compressed');
 });
+
+test('brand assets: explicit logo allowlist serves SVG and rejects unknown or nested files', async () => {
+  const root = site();
+  mkdirSync(path.join(root, 'dist/client/brand'), { recursive: true });
+  writeFileSync(path.join(root, 'dist/client/brand/favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"></svg>');
+  const assets = createStaticAssets(root, { cache: true });
+  assert.equal(assets.resolve('/brand/favicon.svg'), 'brand/favicon.svg');
+  assert.equal(assets.resolve('/brand/mod-logo.svg'), 'brand/mod-logo.svg');
+  for (const name of ['/brand/arbitrary.svg', '/brand/../index.html', '/brand/sub/mod-logo.svg']) assert.equal(assets.resolve(name), null);
+  const res = fakeRes();
+  await assets.send(res as never, 'brand/favicon.svg', false, { headers: {} } as never);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['Content-Type'], 'image/svg+xml');
+  assert.match(res.body!.toString(), /^<svg /);
+});
