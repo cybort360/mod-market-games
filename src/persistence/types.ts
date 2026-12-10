@@ -14,6 +14,7 @@ export interface UserRecord {
   email: string;
   displayName: string;
   passwordHash: string;
+  recoveryHash?: string | null;
   createdAt: string;
 }
 export interface SessionRecord {
@@ -71,6 +72,7 @@ export interface Repository {
     create(user: UserRecord): Promise<UserRecord>;
     getById(id: string): Promise<UserRecord | null>;
     getByEmail(email: string): Promise<UserRecord | null>;
+    replaceCredentials(user: UserRecord, passwordHash: string, recoveryHash: string | null): Promise<boolean>;
   };
   captures: {
     create(c: CaptureRecord): Promise<CaptureRecord>;

@@ -18,7 +18,7 @@ This is an engineering review of the terms that govern MOD's market data, and of
 | Storing / deriving | No duplicating, storing or *deriving* from Data, including hashed data (§6.2). | **Gated.** `MARKET_DATA_LICENSE=unconfirmed` (the default) refuses live and historical locked challenges, which permanently store derived parameters and an input hash. Daily challenges then use sandbox data. In-memory per-request derivation (game parameters for a session) is not persisted. |
 | Redistribution | No selling, sub-licensing, redistributing or syndicating access to the API (§4.1.6). Redistribution or resale of data needs a custom licence (pricing FAQ). | There is no API resale or syndication. Players see individual values inside game UIs and the Market Objects explorer, with attribution, fetched live and not stored. Showing values to end users is not explicitly banned but is a grey area (*blocker: confirm*). |
 | Commercial use | Paid plans are "Commercial". The Demo plan has no commercial licence listed, and Basic is described as "personal use" in places. | In production with `CG_PLAN=demo`, startup logs a `licensing.demo_plan` warning. All commercial features (shop, tips, paid games) are disabled in production by `PAYMENTS_MODE=disabled`, which is enforced at startup. |
-| Flow-down terms | Products offered to third parties need user terms that pass the API terms on to users (§7.1(a)–(f)). | **Missing (blocker).** MOD has no terms of service or privacy policy pages. |
+| Flow-down terms | Products offered to third parties need user terms that pass the API terms on to users (§7.1(a)–(f)). | Public terms, creator rules and privacy pages now exist at `/mod/terms` and `/mod/privacy`, linked from signup and the footer. This implementation does not establish legal sufficiency or provider approval. |
 | Gambling | Data may not be used for or to promote gambling (§4.1.7(ii)). | No wagering, chance-based paid rewards or token exist; this is enforced by product scope. |
 | Advertising | Data may not be used in or for targeting ads (§4.1.7(iii)). | No advertising. |
 | Not financial advice | Data is for general information only (§12.1). | The footer says "Nothing here is financial advice." |
@@ -27,7 +27,7 @@ This is an engineering review of the terms that govern MOD's market data, and of
 ## Third-party assets
 
 - Icons: Hugeicons free pack (`@hugeicons/core-free-icons` 4.4.0), MIT licence. The paid Hugeicons Pro styles are not used.
-- Fonts: Bricolage Grotesque, Geist and Geist Mono (`@fontsource-variable/*` 5.3.0), SIL Open Font License 1.1. The build copies the Latin variable-weight woff2 files and each licence text to `/fonts/`; they are served from MOD's own origin.
+- Fonts: Space Grotesk, Manrope and Geist Mono (`@fontsource-variable/*` 5.3.0), SIL Open Font License 1.1. The build copies the Latin variable-weight woff2 files and each licence text to `/fonts/`; they are served from MOD's own origin.
 - All game art is original procedural SVG and Canvas (`src/client/art.ts`, renderers). No third-party game artwork or characters are used.
 
 ## Gates enforced in code
@@ -48,7 +48,11 @@ This is an engineering review of the terms that govern MOD's market data, and of
    - persistent derived data in locked challenges (§6.2), before setting `MARKET_DATA_LICENSE=confirmed`;
    - public display of values to players in a creator platform;
    - which plan covers MOD's commercial use.
-2. **User terms and privacy policy** that satisfy §7.1, plus creator terms for published games.
+2. **Policy review:** public user terms, privacy and creator rules are implemented. Their legal sufficiency under §7.1 and applicable privacy law still requires owner review.
 3. **GeckoTerminal terms** for on-chain data: not reviewed.
 4. **Payments:** money-transmission, consumer-protection, tax and KYC review before any non-devnet payment (see [SOLANA.md](SOLANA.md) §8). In production, payments stay disabled.
-5. **Creator content licensing:** user-uploaded cover art has no rights-declaration flow and no DMCA process yet.
+5. **Creator content licensing:** the publish confirmation states the rights declaration and remix permission. Help/terms link to a copyright reporting process through the project issue tracker. A dedicated private support channel is not configured.
+
+## Public-use update, 10 December 2026
+
+Re-read https://www.coingecko.com/en/api_terms on 10 December 2026. The page still identifies the 5 September 2025 version. Section 6.2 retains its derivation/storage restrictions and section 7.1 requires user agreements and privacy disclosures. No written rights confirmation has been obtained. The public-use release does not enable stored live challenges, change `MARKET_DATA_LICENSE`, transfer the local CoinGecko key, or claim provider approval. A direct attempt to read https://www.geckoterminal.com/terms failed, so GeckoTerminal-specific terms remain unverified.

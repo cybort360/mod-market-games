@@ -27,7 +27,7 @@ export const projects = {
     delete copy.publishedId;
     delete copy.gameId;
     delete copy.gameSlug;
-    projects.save(copy); return copy;
+    return projects.save(copy) ? copy : null;
   },
   create(spec: GameSpec, parent: string | null = null, parentTitle?: string): Project {
     const now = new Date().toISOString();

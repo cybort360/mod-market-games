@@ -230,7 +230,7 @@ npm run solana:check
 - Live CoinGecko data verified again 2026-12-10: 24 / 25 readings, every game binding resolved. Six-hour change needs accumulated observations.
 - Real devnet transactions not executed.
 - No third-party wallet tested.
-- No terms of service or privacy policy (required by CoinGecko API terms §7.1).
+- Terms, privacy and creator rules are now implemented. Owner/legal review is still needed before claiming compliance with CoinGecko API terms §7.1.
 - No email verification, password reset or 2FA.
 - Automated desktop and mobile accessibility checks cover the main surfaces. Current results appear in docs/HACKATHON_VERIFICATION.md.
 - Rate limits and caches are per process (single instance).

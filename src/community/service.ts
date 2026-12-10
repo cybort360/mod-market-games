@@ -468,15 +468,15 @@ export function createCommunityService(pool: pg.Pool, o: { paymentsMode: Payment
     async saveDraft(actorIn: Actor | null, id: string, body: unknown) {
       const actor = requireActor(actorIn);
       if (!/^[a-z0-9]{6,40}$/i.test(id)) throw new AppError('VALIDATION_FAILED', 'Invalid draft id');
-      const b = parse(z.object({ title: z.string().trim().min(1).max(80), spec: z.record(z.string(), z.unknown()) }), body, 'draft');
+      const b = parse(z.object({ title: z.string().trim().min(1).max(80), spec: z.record(z.string(), z.unknown()), project: z.object({ parent: z.string().max(100).nullable().optional(), parentTitle: z.string().max(200).optional(), gameId: z.string().max(100).optional(), gameSlug: z.string().max(150).optional(), publishedId: z.string().max(100).optional(), guided: z.literal('liquidity').optional() }).default({}) }), body, 'draft');
       const count = (await q<{ n: number }>('SELECT count(*)::int AS n FROM drafts WHERE owner_id = $1', [actor.id])).rows[0]!.n;
-      if (count >= 200) throw new AppError('STORAGE_LIMIT', 'Draft limit reached (200)');
-      await q('INSERT INTO drafts (id, owner_id, title, spec) VALUES ($1,$2,$3,$4) ON CONFLICT (owner_id, id) DO UPDATE SET title = $3, spec = $4, updated_at = now()', [id, actor.id, b.title, JSON.stringify(b.spec)]);
+      if (count >= 200 && !(await q('SELECT 1 FROM drafts WHERE owner_id = $1 AND id = $2', [actor.id, id])).rowCount) throw new AppError('STORAGE_LIMIT', 'Draft limit reached (200)');
+      await q('INSERT INTO drafts (id, owner_id, title, spec, project) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (owner_id, id) DO UPDATE SET title = $3, spec = $4, project = $5, updated_at = now()', [id, actor.id, b.title, JSON.stringify(b.spec), JSON.stringify(b.project)]);
       return { id, saved: true };
     },
     async drafts(actorIn: Actor | null) {
       const actor = requireActor(actorIn);
-      return (await q<{ id: string; title: string; spec: unknown; updated_at: Date }>('SELECT id, title, spec, updated_at FROM drafts WHERE owner_id = $1 ORDER BY updated_at DESC', [actor.id])).rows.map((d) => ({ id: d.id, title: d.title, spec: d.spec, updatedAt: d.updated_at.toISOString() }));
+      return (await q<{ id: string; title: string; spec: unknown; project: Record<string, unknown>; updated_at: Date }>('SELECT id, title, spec, project, updated_at FROM drafts WHERE owner_id = $1 ORDER BY updated_at DESC', [actor.id])).rows.map((d) => ({ id: d.id, title: d.title, spec: d.spec, project: d.project, updatedAt: d.updated_at.toISOString() }));
     },
     async deleteDraft(actorIn: Actor | null, id: string) { const actor = requireActor(actorIn); await q('DELETE FROM drafts WHERE owner_id = $1 AND id = $2', [actor.id, id]); return { deleted: true }; },
 

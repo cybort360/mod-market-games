@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import * as z from 'zod';
 import { AppError } from '../platform/errors.ts';
 import type { Repository, UserRecord } from '../persistence/types.ts';
@@ -51,6 +51,25 @@ export function createAuthService(repo: Repository, options: { sessionTtlMs: num
       const ok = user ? await verifyPassword(password, user.passwordHash) : (await verifyPassword(password, await DUMMY), false);
       if (!user || !ok) throw new AppError('UNAUTHENTICATED', 'Email or password is incorrect');
       return startSession(user);
+    },
+    async updateSecurity(userId: string, input: unknown) {
+      const { currentPassword, password } = parse(z.object({ currentPassword: z.string().max(200), password: registerInput.shape.password.optional() }), input);
+      const user = await repo.users.getById(userId);
+      if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) throw new AppError('UNAUTHENTICATED', 'Current password is incorrect');
+      const recoveryCode = randomBytes(32).toString('base64url');
+      const passwordHash = password ? await hashPassword(password) : user.passwordHash;
+      if (!(await repo.users.replaceCredentials(user, passwordHash, hashToken(recoveryCode)))) throw new AppError('CONFLICT', 'Account changed. Sign in and try again');
+      return { ...await startSession({ ...user, passwordHash }), recoveryCode };
+    },
+    async recover(input: unknown) {
+      const { email, recoveryCode, password } = parse(z.object({ email: z.string().trim().max(254), recoveryCode: z.string().trim().min(1).max(100), password: registerInput.shape.password }), input);
+      const user = await repo.users.getByEmail(email.toLowerCase());
+      const supplied = Buffer.from(hashToken(recoveryCode));
+      const expected = Buffer.from(user?.recoveryHash ?? hashToken('invalid'));
+      if (!user || !user.recoveryHash || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw new AppError('UNAUTHENTICATED', 'Email or recovery code is incorrect');
+      const passwordHash = await hashPassword(password);
+      if (!(await repo.users.replaceCredentials(user, passwordHash, null))) throw new AppError('UNAUTHENTICATED', 'Email or recovery code is incorrect');
+      return startSession({ ...user, passwordHash });
     },
     async logout(token: string | undefined) {
       if (token) await repo.sessions.delete(hashToken(token));

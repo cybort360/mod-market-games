@@ -82,25 +82,34 @@ function StudioRoot({ user }: { user: PublicUser | null }) {
     } else if (q.get('project') && !project) {
       // Not on this device: restore from the signed-in creator's server drafts.
       (user ? api.drafts() : Promise.resolve([])).then((ds) => {
-        const d = (ds as { id: string; spec: GameSpec }[]).find((x) => x.id === q.get('project'));
+        const d = ds.find((x) => x.id === q.get('project'));
         if (!d) return setError('Project not found on this device.');
-        const now = new Date().toISOString();
-        const p: Project = { id: d.id, spec: d.spec, parent: null, createdAt: now, updatedAt: now, versions: [] };
+        const p = cloudProject(d);
         projects.save(p); setProject(p);
       }).catch(() => setError('Project not found on this device.'));
     }
   }, []);
   if (error) return <div className="notice error">{error} <a href="/mod/studio"><u>Back to projects</u></a></div>;
-  if (!project) return <ProjectList author={author} onOpen={open} />;
+  if (!project) return <ProjectList author={author} onOpen={open} user={user} />;
   return <ReactFlowProvider><Workspace key={project.id} initial={project} user={user} community={community} /></ReactFlowProvider>;
 }
 
-function ProjectList({ author, onOpen }: { author: string; onOpen: (p: Project) => void }) {
+function cloudProject(d: Awaited<ReturnType<typeof api.drafts>>[number]): Project {
+  return { ...(d.project ?? {}), id: d.id, spec: importSpec(JSON.stringify(d.spec)), parent: typeof d.project?.parent === 'string' ? d.project.parent : null, createdAt: d.updatedAt, updatedAt: d.updatedAt, versions: [] } as Project;
+}
+
+function ProjectList({ author, onOpen, user }: { author: string; onOpen: (p: Project) => void; user: PublicUser | null }) {
   const [list, setList] = useState(projects.list());
   const [msg, setMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [doomed, setDoomed] = useState<Project | null>(null);
   const remove = (p: Project) => setDoomed(p);
+  const [cloud, setCloud] = useState<Awaited<ReturnType<typeof api.drafts>>>([]);
+  const [cloudError, setCloudError] = useState(false);
+  const [cloudLoading, setCloudLoading] = useState(!!user);
+  const loadCloud = () => { setCloudLoading(true); setCloudError(false); api.drafts().then(setCloud).catch(() => setCloudError(true)).finally(() => setCloudLoading(false)); };
+  useEffect(() => { if (user) loadCloud(); }, [user]);
+
   return (
     <div className="studio-home" data-testid="studio-home">
       <header className="sh-head">
@@ -123,6 +132,10 @@ function ProjectList({ author, onOpen }: { author: string; onOpen: (p: Project) 
           </div>
         </li>)}</ul>
       </section> : null}
+      {user ? <section className="sh-section" aria-label="Cloud drafts">
+        <div className="sh-title"><h3>Saved to your account</h3><button className="secondary small" onClick={loadCloud} disabled={cloudLoading}>{cloudLoading ? 'Loading…' : 'Refresh cloud drafts'}</button></div>
+        {cloudError ? <div className="notice error">Cloud drafts did not load. Check your connection and select Refresh cloud drafts.</div> : cloudLoading ? <p role="status">Loading account drafts…</p> : cloud.length ? <ul className="drafts">{cloud.map((d) => <li className="draft" key={d.id}><button className="draft-open" onClick={() => { try { const p = cloudProject(d); if (projects.get(d.id)) { const copy = projects.duplicate(d.id); if (!copy) throw new Error('Unable to preserve the local copy. Export the project before opening the cloud copy.'); } projects.save(p); onOpen(p); } catch (e) { setMsg((e as Error).message); } }}><span className="draft-text"><b>{d.title}</b><small>Cloud copy · saved {editedAgo(d.updatedAt)}{projects.get(d.id) ? ' · local copy preserved as a duplicate when opened' : ''}</small></span></button></li>)}</ul> : <p className="muted">Open a project to save a copy to your account.</p>}
+      </section> : <p className="notice"><a href="/mod/signup?next=%2Fmod%2Fstudio">Create an account</a> or <a href="/mod/account?next=%2Fmod%2Fstudio">sign in</a> to save drafts across devices. Local drafts stay on this browser.</p>}
       <section className="studio-guide-start panel" aria-label="Guided first game">
         <div><h3>{STUDIO_HOME.guidedTitle}</h3><p>{STUDIO_HOME.guidedDescription}</p></div>
         <a className="button amber" href="/mod/studio?guided=liquidity">Start guided game</a>
@@ -158,6 +171,9 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const spec = hist.value;
   const [project, setProject] = useState(initial);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [localFailed, setLocalFailed] = useState(false);
+  const [cloudState, setCloudState] = useState<'pending' | 'saving' | 'saved' | 'failed'>('pending');
+  const [saveAttempt, setSaveAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('components');
   const [bottom, setBottom] = useState<Bottom>('preview');
   const [libraryHidden, setLibraryHidden] = useState(() => matchMedia('(max-width: 1100px)').matches);
@@ -194,9 +210,31 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   // Autosave reads the latest project through a ref: a timer scheduled before a publish must not
   // overwrite the project's new game link with a stale copy.
   const projectRef = useRef(project); projectRef.current = project;
-  useEffect(() => { const t = setTimeout(() => { const p = { ...projectRef.current, spec }; if (projects.save(p)) setSavedAt(new Date().toLocaleTimeString()); setProject(p); }, 300); return () => clearTimeout(t); }, [spec]);
+  const specRef = useRef(spec); specRef.current = spec;
+  useEffect(() => {
+    const flush = () => { projects.save({ ...projectRef.current, spec: specRef.current }); };
+    window.addEventListener('pagehide', flush);
+    return () => { window.removeEventListener('pagehide', flush); flush(); };
+  }, []);
+
+  useEffect(() => { const t = setTimeout(() => { const p = { ...projectRef.current, spec }; const ok = projects.save(p); setLocalFailed(!ok); if (ok) setSavedAt(new Date().toLocaleTimeString()); setProject(p); }, 300); return () => clearTimeout(t); }, [spec]);
   // Signed-in creators also keep a server copy of the draft (dashboard, other devices).
-  useEffect(() => { if (!user || !community) return; const t = setTimeout(() => { api.saveDraft(project.id, spec.title || 'Untitled', spec).catch(() => {}); }, 1500); return () => clearTimeout(t); }, [spec, user, community]);
+  useEffect(() => {
+    if (!user || !community) return;
+    let active = true; setCloudState('pending');
+    const t = setTimeout(() => {
+      setCloudState('saving');
+      const p = projectRef.current;
+      const metadata = { parent: p.parent, parentTitle: p.parentTitle, gameId: p.gameId, gameSlug: p.gameSlug, publishedId: p.publishedId, guided: p.guided };
+      api.saveDraft(p.id, spec.title || 'Untitled', spec, metadata).then(() => { if (active) setCloudState('saved'); }).catch(() => { if (active) setCloudState('failed'); });
+    }, 1500);
+    return () => { active = false; clearTimeout(t); };
+  }, [spec, user, community, saveAttempt, project.gameId, project.publishedId]);
+  useEffect(() => {
+    const reconnect = () => setSaveAttempt((n) => n + 1);
+    window.addEventListener('online', reconnect); return () => window.removeEventListener('online', reconnect);
+  }, []);
+
 
   const check = useMemo(() => checkSpec(spec), [spec]);
   const issues = useMemo(() => (check.ok ? NO_ISSUES : check.issues), [check]);
@@ -293,6 +331,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
 
   async function publish(confirmed = false) {
     if (!check.ok) { showDebugger(); return say(`Publishing blocked: ${issues.length} validation issue(s).`); }
+    if (!user && community && !(await api.config()).anonymousPublishing) { location.href = `/mod/account?next=${encodeURIComponent(`/mod/studio?project=${project.id}`)}`; return; }
     if (user && community && !confirmed) return setModal('publish');
     try {
       const r = await api.resolve(check.spec, { mode: 'sandbox', scenario: 'normal', seed: 42 });
@@ -380,7 +419,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <a className="button ghost small tb-back" href="/mod/studio"><Icon icon={I.back} size={16} /> Projects</a>
           <span className="tb-sep" aria-hidden="true" />
           <div className="tb-title"><b data-testid="ws-title">{spec.title}</b>
-            <small><span>{def.title}</span>{project.parent ? <span data-testid="remix-of">Remix of {project.parentTitle ?? project.parent.slice(0, 8)}</span> : null}<span className={savedAt ? 'tb-saved' : ''} data-testid="autosave">{savedAt ? `Draft saved ${savedAt}` : 'Draft'}</span></small></div>
+            <small><span>{def.title}</span>{project.parent ? <span data-testid="remix-of">Remix of {project.parentTitle ?? project.parent.slice(0, 8)}</span> : null}<span className={savedAt ? 'tb-saved' : ''} data-testid="autosave">{localFailed ? 'Device save failed' : savedAt ? `Draft saved ${savedAt}` : 'Draft'}</span></small></div>
         </div>
         <div className="tb-group tb-edit">
           <button className="ghost small tb-icon" data-testid="undo" disabled={!hist.canUndo} onClick={hist.undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon icon={I.undo} size={16} /></button>
@@ -412,6 +451,8 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <li><b>3. Publish and share</b><span>Give your game a name in Project settings. Publishing preserves this version.</span><button className="small" disabled={!check.ok} onClick={() => void publish()}>Publish your version</button></li>
         </ol>
       </section> : null}
+      {localFailed ? <div className="notice error" role="alert">Device storage is full or unavailable. Keep this page open and export your project from the Project menu.</div> : null}
+      {user && community ? <div className={`notice ${cloudState === 'failed' ? 'error' : ''}`} data-testid="cloud-save" role="status">{cloudState === 'saved' ? 'Saved to your account. Open this project from cloud drafts on another device.' : cloudState === 'failed' ? <>Cloud save failed. Your device copy is separate. <button className="secondary small" onClick={() => setSaveAttempt((n) => n + 1)}>Retry cloud save</button> <a href={`/mod/account?next=${encodeURIComponent(`/mod/studio?project=${project.id}`)}`}>Sign in again</a></> : 'Saving to your account…'} <a href="/mod/me#settings">Set up account recovery</a></div> : <p className="notice"><a href={`/mod/account?next=${encodeURIComponent(`/mod/studio?project=${project.id}`)}`}>Sign in to publish and save to your account</a>. Your draft stays on this browser.</p>}
       {published ? <div className="notice good" data-testid="published">Published immutable version · <a className="publishlink" href={`/mod/p/${published.id}`}><u>Open public game</u> <Icon icon={I.external} size={14} /></a> <code>{location.origin}/mod/p/{published.id}</code><button className="secondary small" data-testid="copy-published-link" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/mod/p/${published.id}`); say('Public game link copied.'); } catch { say(`Copy this link: ${location.origin}/mod/p/${published.id}`); } }}>Copy game link</button>{published.slug ? <> · <a data-testid="game-page" href={`/mod/g/${published.slug}`}><u>Game page (stable URL)</u> <Icon icon={I.external} size={14} /></a></> : null}</div> : null}
       {toast ? <div className="notice" role="status" data-testid="toast">{toast}</div> : null}
       <div className="ws-main" hidden={focusTest}>
@@ -486,6 +527,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
         description={project.gameId ? <>Updates <a href={`/mod/g/${project.gameSlug}`}><u>your game page</u></a>. Earlier versions stay in its version history.</> : 'Choose who can find this game, then add a note about what it is.'}
         onClose={() => setModal(null)}
         footer={<><button className="ghost small" onClick={() => setModal(null)}>Cancel</button><button className="small" data-testid="pub-confirm" onClick={() => void publish(true)}>{project.gameId ? 'Release version' : 'Publish'}</button></>}>
+        <p className="muted">By publishing, you confirm permission to share this content and allow attributed remixes under the <a href="/mod/terms" target="_blank" rel="noreferrer">Terms and creator rules</a>.</p>
         {project.gameId ? null : <><label>Visibility<select data-testid="pub-visibility" value={pubForm.visibility} onChange={(e) => setPubForm({ ...pubForm, visibility: e.target.value })}><option value="public">Public — listed in Discover</option><option value="unlisted">Unlisted — anyone with the link</option><option value="private">Private preview — only you and preview-link holders</option></select></label>
           <label>Category<select value={pubForm.category} onChange={(e) => setPubForm({ ...pubForm, category: e.target.value })}><option value="">Default for {def.title}</option>{['strategy', 'economy', 'arcade', 'survival', 'territory', 'challenge', 'casual'].map((c) => <option key={c}>{c}</option>)}</select></label></>}
         <label>Release notes<input data-testid="pub-notes" maxLength={500} value={pubForm.notes} onChange={(e) => setPubForm({ ...pubForm, notes: e.target.value })} placeholder="What changed?" /></label>

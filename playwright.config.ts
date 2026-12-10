@@ -21,6 +21,6 @@ export default defineConfig({
     command: process.env.E2E_SERVER_CMD ?? 'node src/server/main.ts',
     url: `http://127.0.0.1:${port}/api/config`,
     reuseExistingServer: false,
-    env: { PORT: String(port), HOST: '127.0.0.1', STORAGE_DIR: storage, CG_API_KEY: '', DATABASE_URL: process.env.E2E_DATABASE_URL ?? '', PAYMENTS_MODE: 'test', ADMIN_EMAILS: 'admin-e2e@example.com', NODE_ENV: 'test', LOG_LEVEL: 'warn' },
+    env: { PORT: String(port), HOST: '127.0.0.1', STORAGE_DIR: storage, CG_API_KEY: '', DATABASE_URL: process.env.E2E_DATABASE_URL ?? '', PAYMENTS_MODE: 'test', TRUST_PROXY: 'true', ADMIN_EMAILS: 'admin-e2e@example.com', NODE_ENV: 'test', LOG_LEVEL: 'warn' },
   },
 });

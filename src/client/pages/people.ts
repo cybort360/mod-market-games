@@ -76,6 +76,7 @@ export async function mePage(main: HTMLElement, user: PublicUser | null): Promis
     <div class="pf-pane" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings">
       <section class="pf-card"><div class="pf-title"><h2>Profile</h2><small>Shown on your public profile, your games and your comments.</small></div>
         <form id="p-profile" class="pf-form"><label>Display name<input name="displayName" maxlength="40" value="${esc(p.displayName)}"></label><label>Bio<textarea name="bio" maxlength="280" rows="3" placeholder="A line or two about you and what you make">${esc(p.bio)}</textarea></label><button class="small">Save profile</button></form></section>
+      <section class="pf-card" id="account-security"></section>
       ${chainOn ? '<section class="pf-card" id="p-wallet" data-testid="wallet-panel"></section>' : ''}
       <section class="pf-card pf-danger"><div class="pf-title"><h2>Delete account</h2><small>Deletes your account, ratings, comments, favourites, follows, collections and drafts. Your published games are removed from public view; play history is kept only as anonymous totals. This can’t be undone.</small></div>
         <form id="p-delete" class="pf-form pf-inline"><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="secondary small danger">Delete my account</button></form></section>
@@ -89,6 +90,7 @@ export async function mePage(main: HTMLElement, user: PublicUser | null): Promis
   show(location.hash === '#settings' ? 'settings' : 'overview');
   main.querySelector('.pf-tabs')!.addEventListener('click', (e) => { const t = (e.target as Element).closest<HTMLButtonElement>('[data-tab]')?.dataset.tab; if (!t) return; show(t); history.replaceState(null, '', t === 'settings' ? '#settings' : location.pathname); });
   main.querySelector('.pf-tabs')!.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k !== 'ArrowLeft' && k !== 'ArrowRight') return; const next = h<HTMLButtonElement>(main, '[role=tab]:not([aria-selected=true])'); next.click(); next.focus(); });
+  void import('./security.ts').then((m) => m.securityPanel(h(main, '#account-security')));
   if (chainOn) void import('../solana/ui.ts').then((m) => { void m.walletPanel(h(main, '#p-wallet')); m.attestButtons(main); });
   h<HTMLFormElement>(main, '#p-profile').addEventListener('submit', async (e) => { e.preventDefault(); const d = new FormData(e.target as HTMLFormElement); try { await api.updateProfile({ displayName: String(d.get('displayName')), bio: String(d.get('bio')) }); note(main, 'Profile saved'); } catch (err) { note(main, (err as Error).message, true); } });
   h<HTMLFormElement>(main, '#p-delete').addEventListener('submit', async (e) => {

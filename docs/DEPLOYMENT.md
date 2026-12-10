@@ -1,6 +1,6 @@
-# Current MOD public demo
+# Current MOD public deployment
 
-Public endpoint: https://mod-production-1702c0e9.up.railway.app/mod/demo. Final readiness evidence is recorded in HACKATHON_VERIFICATION.md.
+Public endpoint: https://mod-production-1702c0e9.up.railway.app/mod. The optional comparison walkthrough remains at `/mod/demo`. Final readiness evidence is recorded in HACKATHON_VERIFICATION.md.
 
 The demo uses a dedicated Railway project, one persistent Node service, and a dedicated PostgreSQL database. Live CoinGecko access and payments are disabled by the owner's choice. A newly generated attestation signing key is stored only in Railway service variables. The production image uses `tsconfig.build.json` to typecheck shipped application/build code without depending on excluded test helpers.
 
@@ -12,7 +12,7 @@ The following operations guide describes a complete deployment. Current demo sta
 
 # Deploying MOD
 
-**Status (2026-12-10): kept local at the owner’s request.** The owner chose to prepare the deployment without creating hosting resources. Everything below is ready to run; nothing has been verified on a public host. See BUILD_STATUS.md.
+**Historical setup guide:** the earlier local-only preference was superseded by public deployment approval. See the current deployment status above.
 
 ## Architecture to deploy
 
@@ -133,3 +133,11 @@ The following operations guide describes a complete deployment. Current demo sta
 - One process handles the measured local load easily: the API p95 is under 10 ms with 300 games and 6,000 plays (see BUILD_STATUS.md).
 - The heaviest work is scrypt password hashing, capped at 4 concurrent with a 64-request queue.
 - Server-side replay of challenge scores is bounded by each game's action limits.
+
+## Public accounts release
+
+Migration `0007_public_accounts` adds nullable `users.recovery_hash` and default-empty `drafts.project` columns. The migration is additive and compatible with old application code. Existing accounts continue working. Recovery codes become available after a signed-in user confirms the current password in account settings. Updating credentials atomically replaces the hash and revokes prior sessions in PostgreSQL. A reset consumes the code with compare-and-swap so concurrent reuse has one winner.
+
+Cloud draft metadata retains remix ancestry and stable publication identity when restored on another device. Existing legacy drafts have empty metadata. Device versions are preserved as duplicates before opening a cloud copy. Cloud saves are explicit about pending, successful and failed states and retry after reconnect.
+
+The public deployment uses one process with per-process limits. Hosting continuity, backup retention, private support delivery and CoinGecko credentials are operational choices. Do not report backup schedules or email delivery as configured without separate evidence.

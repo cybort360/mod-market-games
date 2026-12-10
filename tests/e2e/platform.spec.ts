@@ -92,7 +92,7 @@ test('creator loop across accounts: create → publish → discover → play →
   await expect(cp.getByTestId('dash-drafts')).toContainText(title);
   await cp.goBack();
   await cp.goto('/mod/studio');
-  await cp.locator('.draft', { hasText: title }).locator('.draft-open').click();
+  await cp.getByRole('region', { name: 'Your drafts', exact: true }).locator('.draft', { hasText: title }).locator('.draft-open').click();
   await cp.getByTestId('param-above').count();
   await cp.getByTestId('title').fill(title);
   await cp.getByTestId('publish').click();

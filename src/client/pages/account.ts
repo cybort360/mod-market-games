@@ -13,6 +13,8 @@ export async function account(main: HTMLElement, user: PublicUser | null, mode: 
     h<HTMLButtonElement>(main, '#logout').onclick = async () => { await api.logout(); location.href = '/mod'; };
     return;
   }
+  const next = new URLSearchParams(location.search).get('next');
+  const destination = next && /^\/mod(?:[/?#]|$)/.test(next) && !next.includes('\\') ? next : '/mod/studio';
   const signup = mode === 'signup';
   document.title = `${signup ? 'Create account' : 'Sign in'} · MOD`;
   const fields = signup
@@ -24,27 +26,31 @@ export async function account(main: HTMLElement, user: PublicUser | null, mode: 
   main.innerHTML = `<div class="auth-page">
     <div class="auth-card">
       <header class="auth-head"><h1>${signup ? 'Create your account' : 'Sign in'}</h1>
-        <p>${signup ? 'Publish games under your name, rate and comment, follow creators and keep your progress on any device.' : 'Welcome back. Sign in to publish, rate and pick up your progress.'}</p></header>
+        <p>${signup ? 'Publish games under your name, rate and comment, follow creators and save drafts to your account.' : 'Welcome back. Sign in to publish, rate games and open your saved drafts.'}</p></header>
       <form class="auth-form" id="${signup ? 'register' : 'login'}" novalidate>${fields}
         <button type="submit">${signup ? 'Create account' : 'Sign in'}</button>
         <div class="notice" role="status" hidden></div></form>
       ${signup ? '' : '<section class="auth-wallet" id="wallet-login" hidden></section>'}
+      <p class="auth-note">${signup ? 'By selecting Create account, you agree to the <a href="/mod/terms">Terms and creator rules</a> and acknowledge the <a href="/mod/privacy">Privacy policy</a>.' : '<a href="/mod/recover">Recover your account</a> using a saved recovery code.'}</p>
       <p class="auth-switch" data-testid="auth-switch">${signup ? 'Already have an account? <a href="/mod/account">Sign in</a>' : 'New to MOD? <a href="/mod/signup">Create an account</a>'}</p>
     </div>
     <p class="auth-note">Playing never needs an account.</p>
   </div>`;
   if (!signup) void api.solanaOn().then(async () => { const el = h(main, '#wallet-login'); el.hidden = false; (await import('../solana/ui.ts')).walletLogin(el); }, () => {});
   const f = h<HTMLFormElement>(main, 'form');
+  if (next && next === destination) main.querySelector<HTMLAnchorElement>('[data-testid=auth-switch] a')!.href += `?next=${encodeURIComponent(destination)}`;
   const submit = h<HTMLButtonElement>(f, 'button[type=submit]');
   f.onsubmit = async (e) => {
     e.preventDefault();
     const d = new FormData(f), note = h(f, '[role=status]');
     const v = (k: string) => String(d.get(k) ?? '');
+    if (!f.checkValidity()) { const invalid = f.querySelector<HTMLInputElement>('input:invalid')!; note.hidden = false; note.className = 'notice error'; note.textContent = `${invalid.name}: ${invalid.validationMessage}`; invalid.focus(); return; }
     submit.disabled = true;
+    note.hidden = true;
     try {
       if (signup) await api.register(v('email'), v('password'), v('displayName'));
       else await api.login(v('email'), v('password'));
-      location.href = '/mod/studio';
+      location.href = destination;
     } catch (err) {
       submit.disabled = false;
       note.hidden = false;

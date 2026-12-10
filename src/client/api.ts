@@ -45,7 +45,9 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(path, { credentials: 'same-origin', ...init });
+  let r: Response;
+  try { r = await fetch(path, { credentials: 'same-origin', signal: AbortSignal.timeout(30_000), ...init }); }
+  catch { throw new ApiError(0, 'NETWORK_ERROR', 'Connection lost or request timed out. Check your connection and try again.'); }
   let data: unknown;
   try {
     data = await r.json();
@@ -70,6 +72,8 @@ export const api = {
   publications: () => request<Publication[]>('/api/publications'),
   publication: (id: string, preview?: string | null) => request<Publication>(`/api/publications/${encodeURIComponent(id)}${preview ? `?preview=${encodeURIComponent(preview)}` : ''}`),
   publish: (spec: GameSpec, parent: string | null) => post<Publication>('/api/publications', { spec, parent }),
+  updateSecurity: (currentPassword: string, password?: string) => post<{ recoveryCode: string }>('/api/auth/security', { currentPassword, ...(password ? { password } : {}) }),
+  recover: (email: string, recoveryCode: string, password: string) => post('/api/auth/recover', { email, recoveryCode, password }),
   me: () => request<{ user: PublicUser | null; handle?: string; role?: string }>('/api/auth/me'),
   // ---- Distribution platform ----
   discover: () => request<Discover>('/api/discover'),
@@ -89,8 +93,8 @@ export const api = {
   updateProfile: (body: { bio?: string; displayName?: string }) => post<Record<string, unknown>>('/api/me/profile', body),
   deleteAccount: (password: string) => post<{ deleted: boolean }>('/api/me/delete', { password, confirm: 'DELETE' }),
   dashboard: () => request<Record<string, any>>('/api/dashboard'),
-  saveDraft: (id: string, title: string, spec: unknown) => post<{ saved: boolean }>(`/api/drafts/${id}`, { title, spec }),
-  drafts: () => request<{ id: string; title: string; spec: GameSpec; updatedAt: string }[]>('/api/drafts'),
+  saveDraft: (id: string, title: string, spec: unknown, project: Record<string, unknown> = {}) => post<{ saved: boolean }>(`/api/drafts/${id}`, { title, spec, project }),
+  drafts: () => request<{ id: string; title: string; spec: GameSpec; updatedAt: string; project?: Record<string, unknown> }[]>('/api/drafts'),
   createCollection: (title: string) => post<{ id: string; title: string }>('/api/collections', { title }),
   collectionItem: (id: string, gameId: string, on = true) => post<{ ok: boolean }>(`/api/collections/${id}/items`, { gameId, on }),
   adminQueue: () => request<Record<string, any>>('/api/admin/queue'),

@@ -58,6 +58,14 @@ export function createFileRepository(dir: string | null, options: { maxPublicati
       },
     },
     users: {
+      async replaceCredentials(user, passwordHash, recoveryHash) {
+        const current = users.find((u) => u.id === user.id);
+        if (!current || current.passwordHash !== user.passwordHash || (current.recoveryHash ?? null) !== (user.recoveryHash ?? null)) return false;
+        users = users.map((u) => u.id === user.id ? { ...u, passwordHash, recoveryHash } : u);
+        sessions = sessions.filter((s) => s.userId !== user.id);
+        persist('users.json', users); persist('sessions.json', sessions);
+        return true;
+      },
       async create(user) {
         if (users.some((u) => u.email.toLowerCase() === user.email.toLowerCase())) throw new AppError('CONFLICT', 'An account with this email already exists');
         users = [...users, user];

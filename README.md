@@ -1,10 +1,10 @@
 # MOD: The market is your game engine
 
-**Hackathon build v0.14.** MOD is a standalone platform for creating, playing, publishing and remixing games whose mechanics are driven by financial market data. It is an independent product with no dependency on FOUNDRY/FORGE.
+**MOD public platform.** MOD is a standalone platform for creating, playing, publishing and remixing games whose mechanics are driven by financial market data. It is an independent product with no dependency on FOUNDRY/FORGE.
 
-- **Start the demo:** [open the public comparison](https://mod-production-1702c0e9.up.railway.app/mod/demo), then continue into guided Studio. The public deployment uses labelled synthetic data, with live access disabled. Public readiness passed on 10 December 2026. Deployment evidence is recorded in [submission verification](docs/HACKATHON_VERIFICATION.md).
+- **Play and create:** [open MOD](https://mod-production-1702c0e9.up.railway.app/mod). Play originals without an account, or open Studio to create a game. [Optional guided comparison](https://mod-production-1702c0e9.up.railway.app/mod/demo). The public deployment uses labelled synthetic data, with live access disabled. Public readiness passed on 10 December 2026. Deployment evidence is recorded in [submission verification](docs/HACKATHON_VERIFICATION.md).
 - **Source:** [cybort360/mod-market-games](https://github.com/cybort360/mod-market-games).
-- **Demo video:** [2:29 narrated, captioned MP4 and subtitle file](https://github.com/cybort360/mod-market-games/releases/tag/hackathon-demo-v0.14). YouTube publication awaits the owner’s browser-profile choice.
+- **Demo video:** [2:29 narrated, captioned MP4 and subtitle file](https://github.com/cybort360/mod-market-games/releases/tag/hackathon-demo-v0.14). [Watch on YouTube](https://youtu.be/Py77_WNicuK), link supplied by the owner.
 - **Current verification:** [docs/HACKATHON_VERIFICATION.md](docs/HACKATHON_VERIFICATION.md)
 - **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Market data sources, calculations and limitations:** [docs/MARKET_DATA.md](docs/MARKET_DATA.md)
@@ -19,6 +19,14 @@
 - **Hackathon submission package and 3-minute demo:** [SUBMISSION.md](SUBMISSION.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
 
 **Origin and hackathon scope.** MOD inherits a shared FORGE foundation. The separate hackathon feature is the one-snapshot comparison → guided creation → test → immutable publication → attributed remix journey. The first standalone commit, `84cf7a9`, records the combined snapshot on 10 December 2026. Earlier baseline authoring dates are not established by this Git history. [Origin disclosure and evidence](docs/submission/ORIGIN.md). Organizer confirmation has not been obtained.
+
+## Public use
+
+The main website leads to play and creation. Accounts support server-saved drafts, a cross-device cloud-draft list, versioned publishing and attributed remixing. Studio shows separate device/cloud save status, supports retry after failed cloud saves, and preserves a local duplicate when opening a cloud copy.
+
+Account settings support password changes and downloadable, single-use recovery codes. Codes are hashed at rest, replacement invalidates the previous code, and credential updates revoke existing sessions. There is no email reset provider. Save a recovery code before losing access. Local drafts on shared devices survive sign-out.
+
+Public routes: [help](https://mod-production-1702c0e9.up.railway.app/mod/help), [terms and creator rules](https://mod-production-1702c0e9.up.railway.app/mod/terms), [privacy](https://mod-production-1702c0e9.up.railway.app/mod/privacy). Disabled payment features stay out of primary navigation. Live data needs separately approved server credentials and appropriate provider rights. Stored live-data challenges retain their licensing gate.
 
 ## Built on 10 December 2026
 

@@ -16,7 +16,7 @@ test('comparison plays both mappings with one snapshot and fixed settings', asyn
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/mod');
-  await page.getByRole('link', { name: 'Change a rule. Play the difference.' }).click();
+  await page.getByRole('link', { name: 'Try the guided walkthrough' }).click();
   await expect(page.locator('#demo-status')).toContainText('SANDBOX');
   await expect(page.getByTestId('comparison-original')).toBeVisible();
   await expect(page.locator('#demo-game .shell')).toBeVisible();

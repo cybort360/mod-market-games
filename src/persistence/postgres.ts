@@ -8,7 +8,7 @@ import type { CaptureRecord, PublicationRecord, Repository, ScoreRecord, Session
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface PublicationRow { id: string; created_at: Date; parent_id: string | null; owner_id: string | null; spec: unknown }
-interface UserRow { id: string; email: string; display_name: string; password_hash: string; created_at: Date }
+interface UserRow { id: string; email: string; display_name: string; password_hash: string; recovery_hash: string | null; created_at: Date }
 interface CaptureRow { id: string; created_at: Date; mode: string; mode_options: Record<string, unknown>; spec: unknown; params: Record<string, number>; readings: unknown[]; raw: Record<string, number | null> | null; raw_expires_at: Date | null; input_hash: string; play: CaptureRecord['play'] }
 const toCapture = (r: CaptureRow): CaptureRecord => ({ id: r.id, createdAt: r.created_at.toISOString(), mode: r.mode, modeOptions: r.mode_options, spec: validateSpec(r.spec), params: r.params, readings: r.readings, raw: r.raw, rawExpiresAt: r.raw_expires_at?.toISOString() ?? null, inputHash: r.input_hash, play: r.play });
 interface ScoreRow { id: string; created_at: Date; challenge_id: string; game: string; rules_version: number; score: number; outcome: 'won' | 'lost'; reason: string; summary: ScoreRecord['summary']; user_id: string | null; player_name: string }
@@ -18,7 +18,7 @@ interface SessionRow { token_hash: string; user_id: string; created_at: Date; ex
 
 // Stored specs are re-validated (and upgraded) on read so old rows always yield the current shape.
 const toPublication = (r: PublicationRow): PublicationRecord => ({ id: r.id, createdAt: r.created_at.toISOString(), parent: r.parent_id, ownerId: r.owner_id, spec: validateSpec(r.spec) });
-const toUser = (r: UserRow): UserRecord => ({ id: r.id, email: r.email, displayName: r.display_name, passwordHash: r.password_hash, createdAt: r.created_at.toISOString() });
+const toUser = (r: UserRow): UserRecord => ({ id: r.id, email: r.email, displayName: r.display_name, passwordHash: r.password_hash, recoveryHash: r.recovery_hash, createdAt: r.created_at.toISOString() });
 const toSession = (r: SessionRow): SessionRecord => ({ tokenHash: r.token_hash, userId: r.user_id, createdAt: r.created_at.toISOString(), expiresAt: r.expires_at.toISOString() });
 
 export function createPool(url: string): pg.Pool {
@@ -58,6 +58,17 @@ export function createPostgresRepository(pool: pg.Pool, options: { log?: Logger 
       },
     },
     users: {
+      async replaceCredentials(user, passwordHash, recoveryHash) {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          const r = await client.query('UPDATE users SET password_hash = $2, recovery_hash = $3 WHERE id = $1 AND password_hash = $4 AND recovery_hash IS NOT DISTINCT FROM $5', [user.id, passwordHash, recoveryHash, user.passwordHash, user.recoveryHash ?? null]);
+          if (r.rowCount) await client.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+          await client.query('COMMIT');
+          return r.rowCount === 1;
+        } catch (e) { await client.query('ROLLBACK'); throw e; }
+        finally { client.release(); }
+      },
       async create(u) {
         await pool.query('INSERT INTO users (id, email, display_name, password_hash, created_at) VALUES ($1,$2,$3,$4,$5)', [u.id, u.email, u.displayName, u.passwordHash, u.createdAt]).catch(mapError);
         return u;

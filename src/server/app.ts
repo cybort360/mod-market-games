@@ -243,6 +243,25 @@ export function createApp(deps: AppDeps): http.Server {
     }
     sendJson(res, 200, { user: s.user }, { 'Set-Cookie': sessionCookie(s.token, s.expiresAt, secureCookie) });
   });
+  router.post('/api/auth/security', async (c) => {
+    assertSameOrigin(c.req); authLimit.consume(c.client);
+    const u = await c.user();
+    if (!u) throw new AppError('UNAUTHENTICATED', 'Sign in to update account security');
+    if (community) await c.actor();
+    const s = await auth.updateSecurity(u.id, await readJson(c.req, 4096));
+    sendJson(c.res, 200, { user: s.user, recoveryCode: s.recoveryCode }, { 'Set-Cookie': sessionCookie(s.token, s.expiresAt, secureCookie) });
+  });
+  router.post('/api/auth/recover', async (c) => {
+    assertSameOrigin(c.req); authLimit.consume(c.client);
+    const body = await readJson(c.req, 4096);
+    accountLimit.consume(String((body as { email?: unknown }).email ?? '').trim().toLowerCase().slice(0, 254));
+    const s = await auth.recover(body);
+    if (community) {
+      try { await community.onSignIn(s.user.id, ''); }
+      catch (e) { await auth.logout(s.token); throw e; }
+    }
+    sendJson(c.res, 200, { user: s.user }, { 'Set-Cookie': sessionCookie(s.token, s.expiresAt, secureCookie) });
+  });
   router.post('/api/auth/logout', async ({ req, res }) => {
     assertSameOrigin(req);
     await auth.logout(parseCookies(req.headers.cookie)[SESSION_COOKIE]);
