@@ -520,10 +520,12 @@ test('Studio: templates, remix attribution, version restore, export and import o
   await expect(page.getByTestId('validation')).toContainText('Valid · 6 nodes, 5 connections');
   await page.getByTestId('save-version').click();
   await page.getByTestId('title').fill('Storm Front Deluxe');
+  await page.getByTestId('project-menu').click();
   await page.getByTestId('open-history').click();
   await page.getByTestId('restore-0').click();
   await expect(page.getByTestId('ws-title')).toHaveText('Storm Front');
   const download = page.waitForEvent('download');
+  await page.getByTestId('project-menu').click();
   await page.getByTestId('export').click();
   const file = await (await download).path();
   const exported = JSON.parse(readFileSync(file!, 'utf8'));

@@ -8,7 +8,7 @@ MOD Studio is a visual workspace for creating, testing, publishing and remixing 
 
 | Area | Contents |
 |---|---|
-| Top bar | Back to projects, title, archetype, remix attribution, autosave status, Undo/Redo, Save version, History, Export, keyboard help, ▶ Test, Publish |
+| Top bar | Back to projects, title, archetype, remix attribution, autosave status, Undo/Redo, Save version, Library/Inspector toggles, Project menu (History, Export, keyboard help), Test game, Publish |
 | Validation bar | Live result of the same schema and graph compiler the server uses. Publish is disabled until it is valid. |
 | Left sidebar | Searchable **Nodes** (market input presets and every node category), **Market** (Market Object library: built-ins and reusable project objects; customize, edit, duplicate, delete), **Variables** (custom variables and resources), **Objectives** (custom objectives, objective mode) |
 | Canvas | React Flow (MIT) editor: typed ports (● number, ◆ boolean), colour-coded categories, drag-to-connect with type and cycle checks, minimap, zoom, live values during tests |
@@ -16,6 +16,12 @@ MOD Studio is a visual workspace for creating, testing, publishing and remixing 
 | Bottom panel | Test settings, focused test view, stale-preview indicator, **Balance**, **Game preview** (the real game shell), **Rules debugger** (issues linked to nodes, execution order, live node values), **Timeline** (each rules evaluation: market inputs, rules fired, effects applied) |
 
 Built-in Market Object cards separate units and observation windows from expandable methodology. Add node and Customize use a two-column action row, with the inspection link beneath. Project-object actions share the same wrapping layout.
+
+Customize opens a visual editor for metadata, sources and metrics, existing calculation parameters, input/output mapping and freshness settings. Nested calculations retain their structure. Observation-window text is a label; history days and recording hours change the underlying source window. Advanced JSON supports changes outside the form, validates the full object schema, and keeps the ID stable so rules retain their references. Apply changes commits one undoable edit. Source changes require reviewing units, methodology, mappings and any separate historical proxy.
+
+Project-object deletion opens a confirmation dialog. Market bindings and both Market Object and Market change nodes count as references. Referenced definitions stay protected until their references are removed or replaced. Unused objects support Cancel, Escape, deletion and Undo. Dialogs keep keyboard focus inside and return focus when dismissed.
+
+The validation status scrolls to the debugger. Node issues, indexed schema issues and connection issues link to the affected node. Following a link reveals the graph and Inspector, centers the node, and focuses the node for keyboard use. Connection issues select their target node when present.
 
 Library and Inspector toggle independently without removing graph state. The Inspector header returns to Project settings. On smaller screens, panels start closed to give the canvas room. Focus test area hides the graph while keeping the game mounted. Changes to the draft or market settings mark the previous preview until another test runs.
 

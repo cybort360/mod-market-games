@@ -112,6 +112,30 @@
 .workspace .libitem-actions button { min-width: 0; min-height: 40px; padding: 8px 6px; font-size: 12px; white-space: normal; }
 .libitem-inspect { grid-column: 1 / -1; justify-self: start; padding-block: 8px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
 
+/* Project actions and visual Market Object editing. */
+.project-menu { position: relative; z-index: 5; }
+.project-menu > summary { cursor: pointer; min-height: 36px; padding: 9px 12px; border-radius: 6px; color: var(--mist); font-size: 13px; }
+.project-menu[open] > summary, .project-menu > summary:hover { background: var(--well); color: var(--paper); }
+.project-menu-items { position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 4px; width: 228px; max-width: calc(100vw - 48px); padding: 8px; background: var(--deep); border: 1px solid var(--hair-strong); border-radius: 8px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.project-menu:not([open]) .project-menu-items { display: none; }
+.ws-top .project-menu-items button.small { justify-content: flex-start; min-height: 44px; width: 100%; }
+.object-editor { display: grid; gap: 20px; padding: 16px; min-width: 0; }
+.object-editor header, .object-editor section, .object-editor > details { display: grid; gap: 12px; min-width: 0; }
+.object-editor h3 { font-size: 16px; }
+.object-editor h4 { font-size: 13px; }
+.object-editor p { color: var(--mist); font-size: 12px; line-height: 1.6; }
+.object-editor input, .object-editor select, .object-editor textarea { min-width: 0; width: 100%; }
+.object-editor label { display: grid; min-width: 0; gap: 6px; }
+.object-editor section { padding-top: 16px; border-top: 1px solid var(--hair); }
+.object-fields { display: grid; gap: 12px; min-width: 0; }
+.object-transform { border: 0; margin: 8px 0 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.object-transform legend { padding: 0 0 10px; color: var(--paper); font-size: 12px; font-weight: 600; }
+.object-transform .object-transform { padding-left: 12px; }
+.object-editor-actions { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; background: var(--deep); padding-block: 12px; border-top: 1px solid var(--hair); }
+.workspace .object-editor-actions button { padding-inline: 10px; }
+.object-delete-body, .object-reference-list { display: grid; gap: 12px; }
+.object-reference-list { font-size: 13px; color: var(--paper); }
+@media (max-width: 720px) { .project-menu > summary { min-height: 44px; padding-block: 12px; } }
 /* Studio start screen */
 .studio-home { display: grid; gap: 36px; max-width: 1120px; margin: 0 auto; padding-block: 16px 48px; }
 @media (max-width: 720px) { .studio-home { gap: var(--s6); } .studio-home > .notice { margin-top: calc(var(--s6) * -1 + var(--s4)); } }
@@ -163,7 +187,7 @@
 /* Inspector (right panel) */
 .workspace .ws-right.panel { padding: 0; }
 .insp { display: grid; }
-.ws-right > :not(.insp, .ws-panel-head) { margin: 18px; }
+.ws-right > :not(.insp, .ws-panel-head, .object-editor) { margin: 18px; }
 .insp-head { padding: 18px 18px 16px; display: grid; gap: 4px; }
 .insp-head h3 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
 .insp-head p { margin: 2px 0 0; color: var(--mist); font-size: 12.5px; line-height: 1.5; }

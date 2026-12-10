@@ -87,3 +87,28 @@ test('studio market library', async ({ page }) => {
   await ready(page);
   await expect(page.locator('#studio-library')).toHaveScreenshot('studio-market-library.png');
 });
+
+for (const surface of ['project menu', 'object editor', 'object deletion'] as const) {
+  test(`studio ${surface}`, async ({ page }) => {
+    await page.goto('/mod/studio');
+    await page.getByTestId('template-storm').click();
+    if (surface === 'project menu') {
+      await page.getByTestId('project-menu').click();
+      await ready(page);
+      await expect(page.locator('.project-menu-items')).toHaveScreenshot('studio-project-menu.png');
+      return;
+    }
+    if (!(await page.locator('#studio-library').isVisible())) await page.getByTestId('toggle-library').click();
+    await page.getByTestId('tab-market').click();
+    await page.getByRole('textbox', { name: 'Search Market Objects' }).fill('SOL price');
+    await page.getByTestId('market-library').locator('.libitem').filter({ has: page.locator('b', { hasText: /^SOL price$/ }) }).getByRole('button', { name: 'Customize', exact: true }).click();
+    await ready(page);
+    if (surface === 'object editor') {
+      await expect(page.locator('#studio-inspector')).toHaveScreenshot('studio-object-editor.png');
+    } else {
+      await page.getByTestId('object-editor').getByRole('button', { name: 'Close', exact: true }).click();
+      await page.getByTestId('market-library').locator('.libitem').filter({ hasText: '(custom)' }).getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.getByRole('alertdialog')).toHaveScreenshot('studio-object-delete.png');
+    }
+  });
+}

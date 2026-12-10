@@ -11,7 +11,10 @@ import { compileSpecMod } from '../../spec/mod.ts';
 import { templates } from '../../spec/templates.ts';
 import { DEMO_SEED, liquiditySpec } from '../../spec/liquidity.ts';
 import { builtinObjects, builtinObject } from '../../market/sdk/builtins.ts';
-import { marketObjectSchema } from '../../market/sdk/schema.ts';
+import { ObjectEditor } from './ObjectEditor.tsx';
+import { ProjectMenu } from './ProjectMenu.tsx';
+import { objectReferences } from './object-references.ts';
+import { validationNode } from './validation-node.ts';
 import { ASSETS, metrics } from '../../market/metrics.ts';
 import type { ModState } from '../../game/graph/runtime.ts';
 import { cover } from '../art.ts';
@@ -167,6 +170,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const [objEdit, setObjEdit] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [modal, setModal] = useState<'history' | 'shortcuts' | 'publish' | null>(null);
+  const [doomedObject, setDoomedObject] = useState<string | null>(null);
   const [doomedGroup, setDoomedGroup] = useState<NodeGroup | null>(null);
   const [published, setPublished] = useState<{ id: string; slug?: string } | null>(null);
   const [pubForm, setPubForm] = useState({ visibility: 'public', notes: '', category: '' });
@@ -196,7 +200,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
 
   const check = useMemo(() => checkSpec(spec), [spec]);
   const issues = useMemo(() => (check.ok ? NO_ISSUES : check.issues), [check]);
-  const nodeIssues = useMemo(() => { const m = new Map<string, string[]>(); for (const i of issues) { const mm = /^graph\.nodes\.([^.]+)/.exec(i.path); if (mm) m.set(mm[1]!, [...(m.get(mm[1]!) ?? []), i.message]); } return m; }, [issues]);
+  const nodeIssues = useMemo(() => { const m = new Map<string, string[]>(); for (const i of issues) { const id = validationNode(spec, i.path); if (id) m.set(id, [...(m.get(id) ?? []), i.message]); } return m; }, [issues, spec]);
   const values = preview.mod?.lastValues ?? NO_VALUES;
   const testSignature = useMemo(() => JSON.stringify({ spec: check.ok ? check.spec : spec, setup }), [check, spec, setup]);
   const previewStale = testedSpec !== null && testedSpec !== testSignature;
@@ -288,12 +292,12 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   useEffect(() => () => { previewSeq.current++; previewGame.current?.dispose(); }, []);
 
   async function publish(confirmed = false) {
-    if (!check.ok) { setBottom('debugger'); return say(`Publishing blocked: ${issues.length} validation issue(s).`); }
+    if (!check.ok) { showDebugger(); return say(`Publishing blocked: ${issues.length} validation issue(s).`); }
     if (user && community && !confirmed) return setModal('publish');
     try {
       const r = await api.resolve(check.spec, { mode: 'sandbox', scenario: 'normal', seed: 42 });
       const missing = r.bindings.filter((b) => b.value === null);
-      if (missing.length) { setBottom('debugger'); return say(`Publishing blocked: ${missing.map((m) => m.target).join(', ')} cannot be resolved.`); }
+      if (missing.length) { showDebugger(); return say(`Publishing blocked: ${missing.map((m) => m.target).join(', ')} cannot be resolved.`); }
       if (user && community) {
         // Platform publishing: first release creates the game (stable URL); later ones add immutable versions.
         const g = project.gameId ? await api.releaseVersion(project.gameId, check.spec, pubForm.notes) : await api.createGame(check.spec, pubForm.visibility, pubForm.notes || 'Initial release', project.parent, pubForm.category || undefined);
@@ -313,7 +317,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
       if (mod && k === 's') { e.preventDefault(); saveVersion(); return; }
-      if (typing || modal || doomedGroup) return;
+      if (typing || modal || doomedGroup || doomedObject) return;
       if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); hist.undo(); }
       else if (mod && ((k === 'z' && e.shiftKey) || k === 'y')) { e.preventDefault(); hist.redo(); }
       else if (mod && k === 'd') { e.preventDefault(); duplicateSelection(); }
@@ -342,6 +346,30 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
     if (n.length) setObjEdit(null);
   }, []);
 
+  const [revealNode, setRevealNode] = useState<string | null>(null);
+  const showDebugger = () => { setBottom('debugger'); requestAnimationFrame(() => testDockRef.current?.scrollIntoView({ block: 'start' })); };
+  const inspectIssue = (id: string) => {
+    setFocusTest(false); setInspectorHidden(false); setObjEdit(null); setSelected([id]); setEdgeSel([]); setRevealNode(id);
+  };
+  useEffect(() => {
+    if (!revealNode || focusTest) return;
+    const timer = setTimeout(() => {
+      const node = rf.getNode(revealNode);
+      if (node) void rf.fitView({ nodes: [node], padding: 0.6, maxZoom: 1, duration: 0 });
+      const element = document.querySelector<HTMLElement>(`.react-flow__node[data-id="${revealNode}"]`);
+      element?.scrollIntoView({ block: 'center' }); element?.focus({ preventScroll: true });
+      setRevealNode(null);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [revealNode, focusTest, rf]);
+  const deleteObject = (id: string) => {
+    // Recheck current references at confirmation time. Referenced objects stay intact.
+    if (objectReferences(spec, id).length) return;
+    update({ ...spec, objects: spec.objects!.filter(o => o.id !== id) });
+    if (objEdit === id) setObjEdit(null);
+    say('Market object deleted. Use Undo to restore.');
+  };
+
   const selNode = selected.length === 1 ? graph.nodes.find((n) => n.id === selected[0]) : undefined;
   const def = gameRegistry[spec.game];
 
@@ -359,15 +387,17 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <button className="ghost small tb-icon" data-testid="redo" disabled={!hist.canRedo} onClick={hist.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon icon={I.redo} size={16} /></button>
           <span className="tb-sep" aria-hidden="true" />
           <button className="ghost small" data-testid="save-version" onClick={() => saveVersion()} title="Ctrl+S"><Icon icon={I.save} size={15} />Save version</button>
-          <button className="ghost small" data-testid="open-history" onClick={() => setModal('history')}><Icon icon={I.history} size={15} />History ({project.versions.length})</button>
-          <button className="ghost small" data-testid="export" onClick={() => { try { const blob = new Blob([exportSpec(spec)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${spec.title.replace(/[^\w-]+/g, '-').toLowerCase()}.mod.json`; a.click(); URL.revokeObjectURL(a.href); } catch (e) { say((e as Error).message); } }}><Icon icon={I.download} size={15} />Export</button>
           <span className="tb-sep" aria-hidden="true" />
           <button className="ghost small" data-testid="toggle-library" aria-expanded={!libraryHidden && !focusTest} aria-controls="studio-library" onClick={() => { setFocusTest(false); setLibraryHidden(focusTest ? false : !libraryHidden); }}>Library</button>
           <button className="ghost small" data-testid="toggle-inspector" aria-expanded={!inspectorHidden && !focusTest} aria-controls="studio-inspector" onClick={() => { setFocusTest(false); setInspectorHidden(focusTest ? false : !inspectorHidden); }}>Inspector</button>
-          <button className="ghost small tb-icon" onClick={() => setModal('shortcuts')} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><Icon icon={I.help} size={16} /></button>
+          <ProjectMenu>
+          <button className="ghost small" data-testid="open-history" onClick={() => setModal('history')}><Icon icon={I.history} size={15} />History ({project.versions.length})</button>
+          <button className="ghost small" data-testid="export" onClick={() => { try { const blob = new Blob([exportSpec(spec)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${spec.title.replace(/[^\w-]+/g, '-').toLowerCase()}.mod.json`; a.click(); URL.revokeObjectURL(a.href); } catch (e) { say((e as Error).message); } }}><Icon icon={I.download} size={15} />Export</button>
+          <button className="ghost small" onClick={() => setModal('shortcuts')} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><Icon icon={I.help} size={16} />Keyboard shortcuts</button>
+          </ProjectMenu>
         </div>
         <div className="tb-group tb-ship">
-          <button className={`ws-status tb-status ${check.ok ? 'good' : 'bad'}`} data-testid="validation" onClick={() => setBottom('debugger')} title={check.ok ? 'Open the rules debugger' : issues.map((i) => `${i.path ? i.path + ' ' : ''}${i.message}`).join('\n')}>{check.ok ? <><Icon icon={I.done} size={14} /> <span>{`Valid · ${graph.nodes.length} nodes, ${graph.edges.length} connections`}</span></> : <><Icon icon={I.warn} size={14} /> <span>{`${issues.length} issue(s): ${issues[0]!.path ? issues[0]!.path + ' ' : ''}${issues[0]!.message}`}</span></>}</button>
+          <button className={`ws-status tb-status ${check.ok ? 'good' : 'bad'}`} data-testid="validation" onClick={showDebugger} title={check.ok ? 'Open the rules debugger' : issues.map((i) => `${i.path ? i.path + ' ' : ''}${i.message}`).join('\n')}>{check.ok ? <><Icon icon={I.done} size={14} /> <span>{`Valid · ${graph.nodes.length} nodes, ${graph.edges.length} connections`}</span></> : <><Icon icon={I.warn} size={14} /> <span>{`${issues.length} issue(s): ${issues[0]!.path ? issues[0]!.path + ' ' : ''}${issues[0]!.message}`}</span></>}</button>
           <button className="amber small" data-testid="run-test" onClick={() => void runPreview()} disabled={preparing} title="Ctrl+Enter"><Icon icon={preparing ? I.hourglass : I.play} size={14} />{preparing ? 'Resolving…' : 'Test game'}</button>
           <button id="publish" className="small" data-testid="publish" onClick={() => void publish()} disabled={!check.ok}>{project.gameId ? 'Release version' : 'Publish'}</button>
         </div>
@@ -389,7 +419,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <div className="sidetabs" role="tablist" aria-label="Building blocks">{(['components', 'market', 'variables', 'objectives'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className="sidetab" data-testid={`tab-${t}`} onClick={() => setTab(t)}>{t === 'components' ? 'Nodes' : t[0]!.toUpperCase() + t.slice(1)}</button>)}</div>
           <div className="sidebody">
           {tab === 'components' ? <Palette spec={spec} onAdd={(t, o) => addNode(t, o)} groups={groups} onInsertGroup={insertGroup} onDeleteGroup={(g) => setDoomedGroup(g)} /> : null}
-          {tab === 'market' ? <MarketLibrary spec={spec} update={update} onAdd={(id) => addNode('market', { object: id })} onEdit={(id) => { setObjEdit(id); setSelected([]); setInspectorHidden(false); }} /> : null}
+          {tab === 'market' ? <MarketLibrary spec={spec} update={update} onAdd={(id) => addNode('market', { object: id })} onEdit={(id) => { setObjEdit(id); setSelected([]); setInspectorHidden(false); }} onDelete={setDoomedObject} /> : null}
           {tab === 'variables' ? <Variables spec={spec} update={update} /> : null}
           {tab === 'objectives' ? <Objectives spec={spec} update={update} /> : null}
           </div>
@@ -410,7 +440,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
         </section>
         <aside className="ws-right panel" id="studio-inspector" data-testid="inspector" aria-label="Inspector" hidden={inspectorHidden}>
           <div className="ws-panel-head inspector-panel-head"><b>Inspector</b><button className="ghost small" data-testid="project-settings-button" onClick={() => { setSelected([]); setEdgeSel([]); setObjEdit(null); }}>Project</button></div>
-          {objEdit ? <ObjectEditor key={objEdit} spec={spec} id={objEdit} update={update} onClose={() => setObjEdit(null)} />
+          {objEdit ? <ObjectEditor key={objEdit + JSON.stringify(spec.objects?.find(o => o.id === objEdit))} spec={spec} id={objEdit} update={s => { update(s); say('Market object applied.'); }} onClose={() => setObjEdit(null)} />
             : selNode ? <NodeInspector key={selNode.id} spec={spec} node={selNode} graph={graph} setGraph={setGraph} connectionError={connectionError} onDelete={deleteSelection} onDuplicate={duplicateSelection} issues={nodeIssues.get(selNode.id) ?? []} />
             : selected.length > 1 ? <div className="insp"><header className="insp-head"><h3>{selected.length} nodes selected</h3><p>Shift-click a node to add or remove it.</p></header>
               <div className="insp-actions"><button className="secondary small" onClick={duplicateSelection} title="Ctrl+D">Duplicate</button><button className="ghost small danger" onClick={deleteSelection} title="Delete or Backspace">Delete</button></div>
@@ -440,7 +470,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           </div> : <p className="testempty">Press <b>Test</b> to play this draft with {setup.source === 'sandbox' ? 'synthetic sandbox' : setup.source} market inputs. Rules run inside the real game runtime.</p>}
           <div id="preview" ref={previewRef} className="preview" data-testid="preview" />
         </div>
-        {bottom === 'debugger' ? <Debugger issues={issues} spec={spec} values={values} onSelect={(id) => { setSelected([id]); setInspectorHidden(false); setFocusTest(false); }} /> : null}
+        {bottom === 'debugger' ? <Debugger issues={issues} spec={spec} values={values} onSelect={inspectIssue} /> : null}
         {bottom === 'timeline' ? <Timeline mod={preview.mod} stepLabel={def.hooks.stepLabel} /> : null}
         <div hidden={bottom !== 'balance'}><BalancePanel spec={spec} setup={setup} valid={check.ok} /></div>
         </div>
@@ -460,6 +490,8 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <label>Category<select value={pubForm.category} onChange={(e) => setPubForm({ ...pubForm, category: e.target.value })}><option value="">Default for {def.title}</option>{['strategy', 'economy', 'arcade', 'survival', 'territory', 'challenge', 'casual'].map((c) => <option key={c}>{c}</option>)}</select></label></>}
         <label>Release notes<input data-testid="pub-notes" maxLength={500} value={pubForm.notes} onChange={(e) => setPubForm({ ...pubForm, notes: e.target.value })} placeholder="What changed?" /></label>
       </Modal> : null}
+      {doomedObject ? <ConfirmDelete title="Delete market object?" onClose={() => setDoomedObject(null)} onConfirm={() => deleteObject(doomedObject)} disabled={objectReferences(spec, doomedObject).length > 0}
+        body={<span className="object-delete-body"><b>{spec.objects?.find(o => o.id === doomedObject)?.name}</b>{objectReferences(spec, doomedObject).length ? <><span>Remove or replace these references before deleting this object:</span><span className="object-reference-list">{objectReferences(spec, doomedObject).map((r, i) => <span key={i}>{r.label}</span>)}</span></> : <span>No rules use this object. Deleting removes the definition from this project. Undo restores the object.</span>}</span>} /> : null}
       {doomedGroup ? <ConfirmDelete title={`Delete the group “${doomedGroup.name}”?`} onClose={() => setDoomedGroup(null)} onConfirm={() => { deleteGroup(doomedGroup.id); setGroups(listGroups()); }}
         body="This removes the group from this device. Projects that already use its nodes keep them." /> : null}
       {modal === 'shortcuts' ? <Modal title="Keyboard shortcuts" onClose={() => setModal(null)}>
@@ -475,9 +507,9 @@ const SHORTCUTS: readonly (readonly [readonly string[], string])[] = [
 ];
 
 /** Asks before deleting something stored only on this device. Cancel has focus, so Enter can't delete by accident. */
-function ConfirmDelete({ title, body, onConfirm, onClose }: { title: string; body: ReactNode; onConfirm: () => void; onClose: () => void }) {
+function ConfirmDelete({ title, body, onConfirm, onClose, disabled = false }: { title: string; body: ReactNode; onConfirm: () => void; onClose: () => void; disabled?: boolean }) {
   return <Modal tone="danger" title={title} description={body} onClose={onClose}
-    footer={<><button className="ghost small" autoFocus onClick={onClose} data-testid="confirm-cancel">Cancel</button><button className="small destructive" data-testid="confirm-delete" onClick={() => { onConfirm(); onClose(); }}><Icon icon={I.remove} size={15} />Delete</button></>} />;
+    footer={<><button className="ghost small" autoFocus onClick={onClose} data-testid="confirm-cancel">Cancel</button><button className="small destructive" data-testid="confirm-delete" disabled={disabled} onClick={() => { onConfirm(); onClose(); }}><Icon icon={I.remove} size={15} />Delete</button></>} />;
 }
 
 /** Studio dialog: header with title, optional description and a close button; scrolling body; optional footer for actions. Escape or a click outside closes it. */
@@ -499,7 +531,16 @@ function Modal({ title, description, footer, children, onClose, tone }: { title:
   useEffect(() => {
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!box.current?.contains(document.activeElement)) box.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close.current(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); close.current(); }
+      if (e.key === 'Tab') {
+        const items = [...(box.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]') ?? [])].filter(el => el.getClientRects().length > 0);
+        const first = items[0], last = items.at(-1);
+        if (!first) { e.preventDefault(); box.current?.focus(); }
+        else if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || document.activeElement === box.current)) { e.preventDefault(); first.focus(); }
+      }
+    };
     window.addEventListener('keydown', onKey, true);
     return () => { window.removeEventListener('keydown', onKey, true); before?.focus(); };
   }, []);
@@ -559,7 +600,7 @@ function NodeInspector({ spec, node, graph, setGraph, connectionError, onDelete,
   </div>;
 }
 
-function MarketLibrary({ spec, update, onAdd, onEdit }: { spec: GameSpec; update: (s: GameSpec) => void; onAdd: (id: string) => void; onEdit: (id: string) => void }) {
+function MarketLibrary({ spec, update, onAdd, onEdit, onDelete }: { spec: GameSpec; update: (s: GameSpec) => void; onAdd: (id: string) => void; onEdit: (id: string) => void; onDelete: (id: string) => void }) {
   const [q, setQ] = useState('');
   const list = builtinObjects.filter((o) => (o.name + o.id + o.methodology).toLowerCase().includes(q.toLowerCase()));
   const copy = (id: string) => {
@@ -570,28 +611,12 @@ function MarketLibrary({ spec, update, onAdd, onEdit }: { spec: GameSpec; update
   };
   return <div className="stack market-library" data-testid="market-library">
     <input placeholder="Search Market Objects" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search Market Objects" />
-    {spec.objects?.length ? <div className="stack"><div className="kicker">Project objects (reusable)</div>{spec.objects.map((o) => <div key={o.id} className="libitem"><b><Icon icon={I.star} size={13} className="filled" /> {o.name}</b><small><code>{o.id}</code></small><div className="libitem-actions"><button className="small" onClick={() => onAdd(o.id)}>Add node</button><button className="secondary small" onClick={() => onEdit(o.id)}>Edit</button><button className="secondary small" onClick={() => copy(o.id)}>Duplicate</button><button className="secondary small" onClick={() => update({ ...spec, objects: spec.objects!.filter((x) => x.id !== o.id) })}>Delete</button></div></div>)}</div> : null}
+    {spec.objects?.length ? <div className="stack"><div className="kicker">Project objects (reusable)</div>{spec.objects.map((o) => <div key={o.id} className="libitem"><b><Icon icon={I.star} size={13} className="filled" /> {o.name}</b><small><code>{o.id}</code></small><div className="libitem-actions"><button className="small" onClick={() => onAdd(o.id)}>Add node</button><button className="secondary small" onClick={() => onEdit(o.id)}>Edit</button><button className="secondary small" onClick={() => copy(o.id)}>Duplicate</button><button className="secondary small" onClick={() => onDelete(o.id)}>Delete</button></div></div>)}</div> : null}
     <div className="kicker">Built-in ({list.length})</div>
     {list.map((o) => <div key={o.id} className="libitem" draggable onDragStart={(e) => e.dataTransfer.setData('application/mod-node', `market|${o.id}`)}><b>{o.name}</b><small className="muted libitem-meta">{o.metric.unit} · {o.window}</small><details className="libitem-method"><summary>Methodology</summary><p>{o.methodology}</p></details><div className="libitem-actions"><button className="small" data-testid={`lib-add-${o.id}`} onClick={() => onAdd(o.id)}>Add node</button><button className="secondary small" onClick={() => copy(o.id)}>Customize</button><a className="libitem-inspect" href={`/mod/market#${o.id}`} target="_blank" rel="noreferrer">Inspect market data</a></div></div>)}
   </div>;
 }
 
-function ObjectEditor({ spec, id, update, onClose }: { spec: GameSpec; id: string; update: (s: GameSpec) => void; onClose: () => void }) {
-  const obj = spec.objects?.find((o) => o.id === id);
-  const [text, setText] = useState(JSON.stringify(obj, null, 2));
-  const [err, setErr] = useState<string | null>(null);
-  if (!obj) return <div>Object not found. <button onClick={onClose}>Close</button></div>;
-  return <div className="stack" data-testid="object-editor"><div className="kicker">Custom market object</div><h3>{obj.name}</h3><small className="muted">Reusable in this project’s bindings and rules. Edit the definition; it is validated with the Market Object schema (no code).</small>
-    <textarea className="code" rows={18} value={text} onChange={(e) => setText(e.target.value)} />
-    {err ? <div className="notice error">{err}</div> : null}
-    <div className="row"><button onClick={() => {
-      let parsed: unknown; try { parsed = JSON.parse(text); } catch { return setErr('Not valid JSON'); }
-      const r = marketObjectSchema.safeParse(parsed);
-      if (!r.success) return setErr(r.error.issues.slice(0, 3).map((i) => `${i.path.join('.')} ${i.message}`).join('; '));
-      if (r.data.id !== id && (builtinObject(r.data.id) || spec.objects?.some((o) => o.id === r.data.id))) return setErr('That id is already used');
-      setErr(null); update({ ...spec, objects: spec.objects!.map((o) => (o.id === id ? r.data : o)) });
-    }}>Apply</button><button className="secondary" onClick={onClose}>Close</button></div></div>;
-}
 
 const numIn = (v: number, set: (n: number) => void, testid?: string) => <input type="number" step="any" value={Number.isFinite(v) ? v : ''} data-testid={testid} onChange={(e) => set(Number(e.target.value))} />;
 
@@ -672,7 +697,7 @@ function Debugger({ issues, spec, values, onSelect }: { issues: { path: string; 
   let order: string[] = [];
   try { order = compileSpecMod(spec)?.order.map((n) => n.id) ?? []; } catch { order = []; }
   return <div className="stack" data-testid="debugger">
-    {issues.length ? <ul className="log">{issues.map((i, k) => { const m = /^graph\.nodes\.([^.]+)/.exec(i.path); return <li key={k} className="bad" data-testid="issue">{m ? <button className="secondary small" onClick={() => onSelect(m[1]!)}>{m[1]}</button> : <code>{i.path || 'spec'}</code>} {i.message}</li>; })}</ul> : <div className="notice good">No validation issues. Execution order: <span className="execorder">{order.length ? order.map((id) => <code key={id}>{id}</code>) : '(no nodes)'}</span></div>}
+    {issues.length ? <ul className="log">{issues.map((i, k) => { const id = validationNode(spec, i.path); return <li key={k} className="bad" data-testid="issue">{id ? <button className="secondary small" onClick={() => onSelect(id)}>{id}</button> : <code>{i.path || 'spec'}</code>} {i.message}</li>; })}</ul> : <div className="notice good">No validation issues. Execution order: <span className="execorder">{order.length ? order.map((id) => <code key={id}>{id}</code>) : '(no nodes)'}</span></div>}
     {Object.keys(values).length ? <table className="scoretable" data-testid="live-values"><thead><tr><th>Node.port</th><th>Last value</th></tr></thead><tbody>{Object.entries(values).map(([k, v]) => <tr key={k}><td><code>{k}</code></td><td>{String(v)}</td></tr>)}</tbody></table> : <p className="testempty">Run a test to see each node’s latest value.</p>}
   </div>;
 }
