@@ -120,7 +120,7 @@
 .wars-section-head > span { color: var(--gold-soft); font-size: 13px; }
 .wars-map-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .wars-map-selects label { min-width: 0; }
-.wars #wars-inspected { padding: 14px 16px; background: var(--well); border-left: 3px solid var(--gold); border-radius: 6px; }
+.wars #wars-inspected { padding: 14px 16px; background: var(--well); border-radius: 6px; }
 .wars #wars-inspected h4 { margin: 0 0 6px; font-size: 15px; }
 .wars #wars-inspected p { font-size: 13px; margin-bottom: 4px; }
 .wars #wars-inspected small, .wars-key-help { color: var(--mist); font-size: 12px; line-height: 1.6; }
