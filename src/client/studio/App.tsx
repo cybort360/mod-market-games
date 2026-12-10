@@ -94,6 +94,10 @@ function StudioRoot({ user }: { user: PublicUser | null }) {
   return <ReactFlowProvider><Workspace key={project.id} initial={project} user={user} community={community} /></ReactFlowProvider>;
 }
 
+function projectMetadata(p: Project): Record<string, unknown> {
+  return { parent: p.parent, parentTitle: p.parentTitle, gameId: p.gameId, gameSlug: p.gameSlug, publishedId: p.publishedId, guided: p.guided };
+}
+
 function cloudProject(d: Awaited<ReturnType<typeof api.drafts>>[number]): Project {
   return { ...(d.project ?? {}), id: d.id, spec: importSpec(JSON.stringify(d.spec)), parent: typeof d.project?.parent === 'string' ? d.project.parent : null, createdAt: d.updatedAt, updatedAt: d.updatedAt, versions: [] } as Project;
 }
@@ -189,6 +193,8 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const [doomedObject, setDoomedObject] = useState<string | null>(null);
   const [doomedGroup, setDoomedGroup] = useState<NodeGroup | null>(null);
   const [published, setPublished] = useState<{ id: string; slug?: string } | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const publishBusy = useRef(false);
   const [pubForm, setPubForm] = useState({ visibility: 'public', notes: '', category: '' });
   const [setup, setSetup] = useState<TestSetup>(() => initial.guided ? { ...DEFAULT_SETUP, scenario: 'storm', dataSeed: DEMO_SEED, gameSeed: DEMO_SEED } : DEFAULT_SETUP);
   const historicalBlocked = useMemo(() => modeBlockers(spec, 'historical'), [spec]);
@@ -225,7 +231,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
     const t = setTimeout(() => {
       setCloudState('saving');
       const p = projectRef.current;
-      const metadata = { parent: p.parent, parentTitle: p.parentTitle, gameId: p.gameId, gameSlug: p.gameSlug, publishedId: p.publishedId, guided: p.guided };
+      const metadata = projectMetadata(p);
       api.saveDraft(p.id, spec.title || 'Untitled', spec, metadata).then(() => { if (active) setCloudState('saved'); }).catch(() => { if (active) setCloudState('failed'); });
     }, 1500);
     return () => { active = false; clearTimeout(t); };
@@ -330,9 +336,11 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   useEffect(() => () => { previewSeq.current++; previewGame.current?.dispose(); }, []);
 
   async function publish(confirmed = false) {
+    if (publishBusy.current) return;
     if (!check.ok) { showDebugger(); return say(`Publishing blocked: ${issues.length} validation issue(s).`); }
     if (!user && community && !(await api.config()).anonymousPublishing) { location.href = `/mod/account?next=${encodeURIComponent(`/mod/studio?project=${project.id}`)}`; return; }
     if (user && community && !confirmed) return setModal('publish');
+    publishBusy.current = true; setPublishing(true);
     try {
       const r = await api.resolve(check.spec, { mode: 'sandbox', scenario: 'normal', seed: 42 });
       const missing = r.bindings.filter((b) => b.value === null);
@@ -342,13 +350,18 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
         const g = project.gameId ? await api.releaseVersion(project.gameId, check.spec, pubForm.notes) : await api.createGame(check.spec, pubForm.visibility, pubForm.notes || 'Initial release', project.parent, pubForm.category || undefined);
         const p = projects.addVersion({ ...projectRef.current, spec, publishedId: g.currentVersion!, gameId: g.id, gameSlug: g.slug }, `Published ${g.currentVersion!.slice(0, 8)}`);
         projectRef.current = p;
-        setProject(p); setPublished({ id: g.currentVersion!, slug: g.slug }); setModal(null);
+        setProject(p);
+        // Persist stable publication identity before showing a link that leaves Studio.
+        try { await api.saveDraft(p.id, spec.title || 'Untitled', spec, projectMetadata(p)); }
+        catch { setCloudState('failed'); say('Published successfully. Cloud draft update failed. Keep the device copy and retry the cloud save.'); }
+        setPublished({ id: g.currentVersion!, slug: g.slug }); setModal(null);
         return;
       }
       const item = await api.publish(check.spec, project.publishedId ?? project.parent);
       const p = projects.addVersion({ ...project, spec, publishedId: item.id }, `Published ${item.id.slice(0, 8)}`);
       setProject(p); setPublished({ id: item.id });
     } catch (e) { say((e as Error).message); }
+    finally { publishBusy.current = false; setPublishing(false); }
   }
 
   useEffect(() => {
@@ -438,7 +451,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
         <div className="tb-group tb-ship">
           <button className={`ws-status tb-status ${check.ok ? 'good' : 'bad'}`} data-testid="validation" onClick={showDebugger} title={check.ok ? 'Open the rules debugger' : issues.map((i) => `${i.path ? i.path + ' ' : ''}${i.message}`).join('\n')}>{check.ok ? <><Icon icon={I.done} size={14} /> <span>{`Valid · ${graph.nodes.length} nodes, ${graph.edges.length} connections`}</span></> : <><Icon icon={I.warn} size={14} /> <span>{`${issues.length} issue(s): ${issues[0]!.path ? issues[0]!.path + ' ' : ''}${issues[0]!.message}`}</span></>}</button>
           <button className="amber small" data-testid="run-test" onClick={() => void runPreview()} disabled={preparing} title="Ctrl+Enter"><Icon icon={preparing ? I.hourglass : I.play} size={14} />{preparing ? 'Resolving…' : 'Test game'}</button>
-          <button id="publish" className="small" data-testid="publish" onClick={() => void publish()} disabled={!check.ok}>{project.gameId ? 'Release version' : 'Publish'}</button>
+          <button id="publish" className="small" data-testid="publish" onClick={() => void publish()} disabled={!check.ok || publishing}>{project.gameId ? 'Release version' : 'Publish'}</button>
         </div>
       </div>
       {project.guided ? <section className="studio-guide panel" aria-label="Guided creation" data-testid="creation-guide">
@@ -526,7 +539,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
       {modal === 'publish' ? <Modal title={project.gameId ? 'Release a new version' : 'Publish to MOD'}
         description={project.gameId ? <>Updates <a href={`/mod/g/${project.gameSlug}`}><u>your game page</u></a>. Earlier versions stay in its version history.</> : 'Choose who can find this game, then add a note about what it is.'}
         onClose={() => setModal(null)}
-        footer={<><button className="ghost small" onClick={() => setModal(null)}>Cancel</button><button className="small" data-testid="pub-confirm" onClick={() => void publish(true)}>{project.gameId ? 'Release version' : 'Publish'}</button></>}>
+        footer={<><button className="ghost small" onClick={() => setModal(null)}>Cancel</button><button className="small" data-testid="pub-confirm" disabled={publishing} onClick={() => void publish(true)}>{project.gameId ? 'Release version' : 'Publish'}</button></>}>
         <p className="muted">By publishing, you confirm permission to share this content and allow attributed remixes under the <a href="/mod/terms" target="_blank" rel="noreferrer">Terms and creator rules</a>.</p>
         {project.gameId ? null : <><label>Visibility<select data-testid="pub-visibility" value={pubForm.visibility} onChange={(e) => setPubForm({ ...pubForm, visibility: e.target.value })}><option value="public">Public — listed in Discover</option><option value="unlisted">Unlisted — anyone with the link</option><option value="private">Private preview — only you and preview-link holders</option></select></label>
           <label>Category<select value={pubForm.category} onChange={(e) => setPubForm({ ...pubForm, category: e.target.value })}><option value="">Default for {def.title}</option>{['strategy', 'economy', 'arcade', 'survival', 'territory', 'challenge', 'casual'].map((c) => <option key={c}>{c}</option>)}</select></label></>}
