@@ -1,0 +1,22 @@
+{
+  "base": "https://mod-production-1702c0e9.up.railway.app",
+  "checkedAt": "2026-12-10T19:58:00.549Z",
+  "checks": [
+    "public entry points, disabled shop navigation, policies and recovery routes, desktop/mobile layout",
+    "production signup, cloud save, unlisted publication and signed-out public play",
+    "fresh browser signs in, restores cloud draft and preserves publication identity",
+    "second creator remixes and publishes with preserved source attribution",
+    "hosted recovery resets password and revokes the older session"
+  ],
+  "cleanup": [
+    {
+      "name": "MOD Remix Check",
+      "deleted": true
+    },
+    {
+      "name": "MOD Release Check",
+      "deleted": true
+    }
+  ],
+  "browserErrors": []
+}

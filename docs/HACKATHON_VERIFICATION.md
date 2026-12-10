@@ -1,3 +1,9 @@
+# Public-use follow-up, 10 December 2026
+
+MOD 0.15 is deployed for public play and creation at https://mod-production-1702c0e9.up.railway.app/mod. The walkthrough remains optional. [Public-use changes and current verification](PUBLIC_USE.md) records 158 backend checks, 58 full-suite browser checks, four production-setting checks and a real hosted signup/save/publish/play/remix/recovery run. The hosted run used temporary accounts and unlisted games, then removed the accounts. These checks supersede the earlier deliberately skipped full release rehearsal for the specific flows covered. Human playtests and real-wallet/devnet checks remain outside this evidence. After a later explicit approval, public live requests are enabled with server-only credentials and enforced budgets. Payments and stored live-data challenges remain disabled.
+
+---
+
 # MOD v0.14 verification
 
 10 December 2026, Africa/Lagos. Public source and a sandbox-only deployment are now authorized. Current publication evidence appears in the final section. The earlier sections retain their historical local-only scope. No hackathon submission has been sent.

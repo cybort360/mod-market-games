@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-10T20:19:51.852Z",
+  "checks": [
+    "public player selects live data, resolves authenticated readings and mounts the real game",
+    "public homepage exposes live availability and retains explicitly labelled synthetic scenario controls"
+  ],
+  "browserErrors": [],
+  "passed": true
+}

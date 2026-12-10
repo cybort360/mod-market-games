@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-10T20:18:38.019Z",
+  "config": {
+    "community": true,
+    "solana": true,
+    "paymentsMode": "disabled",
+    "liveConfigured": true,
+    "historicalAvailable": true,
+    "historyMaxDays": 365,
+    "anonymousPublishing": false,
+    "storage": "postgres"
+  },
+  "objects": [
+    {
+      "id": "mo.solana.price",
+      "mode": "live",
+      "status": "ok",
+      "finiteRaw": true,
+      "providers": [
+        {
+          "provider": "coingecko",
+          "retrievedAt": "2026-12-10T20:18:43.238Z"
+        }
+      ],
+      "reasons": []
+    },
+    {
+      "id": "mo.solana-trending.liquidity",
+      "mode": "live",
+      "status": "ok",
+      "finiteRaw": true,
+      "providers": [
+        {
+          "provider": "geckoterminal",
+          "retrievedAt": "2026-12-10T20:18:44.134Z"
+        }
+      ],
+      "reasons": []
+    }
+  ],
+  "games": [
+    {
+      "title": "Market City",
+      "mode": "live",
+      "bindings": 4,
+      "unavailable": []
+    },
+    {
+      "title": "Volatility",
+      "mode": "live",
+      "bindings": 4,
+      "unavailable": []
+    },
+    {
+      "title": "Narrative Wars",
+      "mode": "live",
+      "bindings": 5,
+      "unavailable": []
+    }
+  ],
+  "passed": true
+}

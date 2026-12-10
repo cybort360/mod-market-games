@@ -226,7 +226,7 @@ npm run solana:check
 ## 13. Known limitations and security assumptions
 
 **Release blockers:**
-- Public source publication and a synthetic-data deployment are authorized. The public server has no CoinGecko key, and payments remain disabled. The final video status appears in the submission fields above.
+- Public source publication and a synthetic-data deployment are authorized. The owner subsequently approved server-only CoinGecko key storage and confirmed public live-use rights. Public live requests are now enabled with enforced budgets. Payments remain disabled. The final video status appears in the submission fields above.
 - Live CoinGecko data verified again 2026-12-10: 24 / 25 readings, every game binding resolved. Six-hour change needs accumulated observations.
 - Real devnet transactions not executed.
 - No third-party wallet tested.
@@ -248,7 +248,7 @@ npm run solana:check
 
 **Submission preparation:**
 1. Public repository created at cybort360/mod-market-games. Source publication is authorized.
-2. Sandbox-only public Railway deployment is ready. The owner chose to keep the CoinGecko key local.
+2. Public Railway deployment supports live CoinGecko requests following owner approval. Synthetic practice remains available.
 3. The actual-browser video is rendered and reviewed at 2:29, with local narration and captions.
 4. Origin disclosure is complete. Organizer confirmation is not obtained (§15).
 5. Human playtests and another full release rehearsal were skipped at the owner’s request.

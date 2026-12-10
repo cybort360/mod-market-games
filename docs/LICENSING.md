@@ -56,3 +56,5 @@ This is an engineering review of the terms that govern MOD's market data, and of
 ## Public-use update, 10 December 2026
 
 Re-read https://www.coingecko.com/en/api_terms on 10 December 2026. The page still identifies the 5 September 2025 version. Section 6.2 retains its derivation/storage restrictions and section 7.1 requires user agreements and privacy disclosures. No written rights confirmation has been obtained. The public-use release does not enable stored live challenges, change `MARKET_DATA_LICENSE`, transfer the local CoinGecko key, or claim provider approval. A direct attempt to read https://www.geckoterminal.com/terms failed, so GeckoTerminal-specific terms remain unverified.
+
+After the public-use release, the owner explicitly approved server-side key storage and stated that public live-data use is confirmed. The existing key was activated in the dedicated MOD Railway service, with budgets enforced. Written confirmation was not independently reviewed. This later decision supersedes the earlier key-local instruction for public per-session use. The stored live/historical challenge gate remains unconfirmed.
