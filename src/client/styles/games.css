@@ -32,3 +32,74 @@
 .shell.city .stat b { color: var(--gold-soft); }
 .contrast { --paper: #ffffff; --fg: #ffffff; --mist: #dcdcdc; --muted: #dcdcdc; --hair: #9a9a9a; --line: #9a9a9a; --deep: #000; --surface: #000; --lift: #111; --raised: #111; --night: #000; --ink: #000; --well: #000; --sunken: #000; }
 }
+
+@layer games {
+/* Market City: persistent month controls, readable purchases, and deliberate demolition. */
+.city-command { position: sticky; top: 80px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: var(--deep); border: 1px solid var(--hair-strong); border-radius: 12px; box-shadow: 0 8px 24px rgba(3, 4, 12, .2); }
+.city-command-state { display: grid; gap: 3px; flex: 1 1 180px; }
+.city-command-state b { font-size: 14px; }
+.city-command-state small { font-size: 12px; }
+.city #city-end { min-height: 46px; padding-inline: 20px; }
+.city-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.city-section-head h3, .city-management h3, .city-report h3 { font-family: var(--font-display); font-size: 20px; }
+.city-section-head p { margin-top: 6px; font-size: 13px; }
+.city-budget { color: var(--gold-soft); font-size: 14px; }
+.city-budget small { display: block; margin-top: 3px; font-size: 12px; }
+.city-build-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.city-build-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--hair-strong); border-radius: 12px; min-width: 0; background: var(--well); }
+.city-build-card:focus { outline: 2px solid var(--gold); outline-offset: 3px; }
+.city-build-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.city-build-card h4 { margin: 0; font-size: 15px; line-height: 1.4; }
+.city-build-card header > span { color: var(--gold-soft); font-size: 12px; }
+.city-build-card > p { color: var(--mist); font-size: 13px; line-height: 1.6; }
+.city-building-effects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.city-building-effects dt { color: var(--dim); font-size: 11px; }
+.city-building-effects dd { margin: 2px 0 0; font-size: 13px; font-weight: 600; }
+.city-build-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.city-build-actions button { min-height: 44px; padding-inline: 10px; font-size: 13px; }
+.city-action-notes { display: grid; gap: 4px; }
+.city-action-notes small { font-size: 12px; line-height: 1.5; }
+.city button.city-demolish { justify-content: flex-start; align-self: flex-start; min-height: 44px; padding: 0; font-size: 12px; }
+.city-demolition { padding: 12px; border: 1px solid var(--fall); border-radius: 8px; display: grid; gap: 10px; }
+.city-demolition p { font-size: 13px; }
+.city-demolition button { white-space: normal; min-height: 44px; font-size: 12px; padding-inline: 12px; }
+.city-management { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+.city-management > .panel { min-width: 0; }
+.city-tax-options { display: grid; gap: 8px; }
+.city-tax-options button { display: grid; justify-content: stretch; text-align: left; white-space: normal; gap: 4px; min-height: 64px; padding: 12px 16px; border-radius: 10px; }
+.city-tax-options button small { font-weight: 450; font-size: 12px; }
+.city-tax-options button[aria-pressed="true"] { border-color: var(--gold); background: rgba(233, 188, 90, .08); color: var(--gold-soft); }
+.city #city-repair { white-space: normal; padding-block: 10px; }
+.city-research-grid { display: grid; gap: 14px; }
+.city-tech { display: grid; gap: 6px; }
+.city-tech button { justify-content: flex-start; white-space: normal; padding: 10px 14px; min-height: 44px; }
+.city-tech small { font-size: 12px; line-height: 1.5; }
+.city-choice-list { display: grid; gap: 10px; }
+.city-choice-list button { white-space: normal; text-align: left; justify-content: flex-start; padding-block: 12px; min-height: 48px; }
+.city-report p { color: var(--mist); font-size: 13px; margin-top: 10px; }
+.city-history p { margin-block: 12px; font-size: 12px; }
+.city-feedback { margin-top: 16px; font-size: 13px; }
+@media (max-width: 720px) {
+  .city-build-grid, .city-management { grid-template-columns: 1fr; }
+  .city-command { top: 76px; padding: 10px 12px; gap: 10px; }
+  .city-command-state { flex-basis: 150px; }
+  .city-command-state small { font-size: 11px; }
+  .city #city-end { min-height: 44px; padding-inline: 14px; }
+  .city-build-actions button { min-height: 48px; }
+}
+}
+@layer games {
+.city-section-nav { display: flex; gap: 4px; }
+.city-section-nav button { min-height: 40px; padding-inline: 12px; font-size: 12px; }
+.city :is(#city-construction, #city-policy, #city-research) { scroll-margin-top: 180px; }
+.city-choice-list button { scroll-margin-top: 180px; }
+@media (max-width: 720px) {
+  .city-section-nav { order: 2; flex-basis: 100%; }
+  .city-section-nav button { flex: 1; }
+}
+}
+@layer games {
+@media (max-width: 720px) {
+  .city :is(#city-construction, #city-policy, #city-research), .city-choice-list button { scroll-margin-top: 230px; }
+}
+}

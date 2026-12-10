@@ -22,6 +22,16 @@ Simulation is independent of rendering. Renderers (`src/client/renderers/*`) dra
 
 **Turn-based city economy, monthly turns.** It expands the v0.2 game (factories, housing, shields, storms, production) rather than replacing it.
 
+### Controls
+
+The month bar stays visible while scrolling through the game. Build, Policy and Research buttons move focus to each section. The bar shows remaining construction slots and keeps End month within reach.
+
+Building cards show current count and level, base upkeep and power, jobs, prices, remaining credits after purchase, and visible reasons for blocked actions. An upgrade applies to every building of the selected type. Demolition opens an inline confirmation with the refund shown. Keep building or Escape cancels without recording an action.
+
+Keyboard focus survives city updates. If a button becomes disabled, focus moves to its building card so the requirement stays available. New city decisions receive focus and block month advancement until resolved. Action feedback uses a persistent live region for screen readers.
+
+Use Tab with Enter or Space for normal controls. Ctrl/⌘ + Enter ends the month while focus is inside the game. The shortcut respects pending decisions and ignores editable fields. Keyboard controls and the city log are available in the expandable log panel.
+
 ### Buildings
 
 | Building | Cost | Upkeep | Power | Jobs | Role |

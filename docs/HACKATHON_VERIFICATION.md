@@ -82,3 +82,12 @@ The final visual and accessibility run passed 47 checks against the refreshed ba
 A modular M and outlined Space Grotesk wordmark replace the earlier line-and-dot mark in the header, footer and favicon. The identity includes editable dark, light and single-color SVGs, a standalone symbol, transparent PNGs, and a review sheet under `docs/brand/`. The SVG exports and inline website logo share one source in `src/brand.ts`.
 
 TypeScript and the optimized build passed. Nine asset and hardening tests passed, including the new explicit logo-route allowlist and SVG content type checks. Desktop and mobile browser checks found two correctly rendered logo placements, no page errors and no horizontal overflow. Home navigation and all five SVG routes worked. The visual and accessibility suite passed 47 checks after refreshing the intended logo changes, with the existing desktop-only workspace capture skipped on mobile.
+
+
+## Market City controls, 10 December
+
+The City renderer now has a sticky month bar, section navigation, readable purchase cards, visible validation reasons, clearer policy and research controls, preserved keyboard focus, a month shortcut, and two-step demolition. A persistent live region announces accepted actions. Events focus their decision controls and prevent month advancement until resolved. Gameplay rules and replay action formats are unchanged.
+
+TypeScript and the optimized client build passed. Four control regressions passed: build and capacity focus, demolition confirm/cancel/Escape, pending-event focus and blocking, and 375-pixel touch navigation. Four desktop/mobile visual and accessibility checks passed against the refreshed City snapshots. The existing City full playthrough, save/resume, storm-risk and server-verified winning challenge tests also passed during the browser run.
+
+Desktop (1440 × 1000) and Pixel 7 inspection found no horizontal overflow. Screenshots are under `docs/screenshots/hackathon/city-controls-*.png`.
