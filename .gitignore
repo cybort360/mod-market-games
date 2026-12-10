@@ -8,3 +8,11 @@ playwright-report/
 .DS_Store
 .claude/
 *.log
+
+# Local demo media and credentials. Publish reviewed renders as release assets.
+videos/**/assets/
+videos/**/renders/
+videos/**/timing.json
+.railway/*
+!.railway/railway.ts
+videos/**/capture-report.json

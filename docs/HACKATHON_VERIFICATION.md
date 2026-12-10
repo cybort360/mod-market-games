@@ -1,6 +1,6 @@
 # MOD v0.14 verification
 
-10 December 2026, Africa/Lagos. Local build only, as requested. No public deployment or final submission has been made.
+10 December 2026, Africa/Lagos. Public source and a sandbox-only deployment are now authorized. Current publication evidence appears in the final section. The earlier sections retain their historical local-only scope. No hackathon submission has been sent.
 
 ## Built
 
@@ -117,3 +117,22 @@ The Studio now provides a visual Market Object editor with optional advanced JSO
 TypeScript and the optimized production build passed. All 136 unit tests passed, including reference protection and error-path resolution. A scoped browser run passed 21 checks: visual editing and persistence, invalid form and JSON recovery, stable IDs, complex calculations, protected deletion, Cancel/Escape, Undo/Redo, removing an object while its editor is open, hidden-panel error navigation, menu keyboard/dismissal/export, and the existing Studio acceptance, publishing, remix, history and sandbox workflows. These browser checks used isolated file storage, not the PostgreSQL platform cases.
 
 All 16 Studio desktop/mobile visual and accessibility checks passed against the refreshed baselines. Separate inspections at 1440, 1024 and 393 pixels found zero horizontal overflow and no browser or automated accessibility findings in the editor and deletion dialog. Screenshots include studio-object-editor-*.png, studio-project-menu-*.png and studio-object-delete-*.png under docs/screenshots/hackathon.
+
+
+## Public demo and submission preparation, 10 December
+
+Public app: https://mod-production-1702c0e9.up.railway.app/mod/demo. Public repository: https://github.com/cybort360/mod-market-games. The owner explicitly approved public source/history publication, then selected hosting without live data and approved a newly generated platform attestation signing key in the dedicated Railway service. No CoinGecko key or metrics token was uploaded.
+
+Railway project mod-market-games uses a separate PostgreSQL database and one persistent Node process. The first container build exposed a production typecheck dependency on an excluded test helper. Docker now uses tsconfig.build.json for shipped code. The supported Railway IaC file configures the Docker builder, pre-deploy migrations, one replica and readiness checks. Variables remain unmanaged by IaC. The reviewed infrastructure plan contained only non-destructive service-setting updates.
+
+Deployment ec9158e5-7735-4951-abc8-2ea9bb3749c3 succeeded. Public /api/health/ready returned status ready, storage postgres, and both storage and clientBundle checks true. Public /api/config returned liveConfigured false, historicalAvailable false and paymentsMode disabled. These are basic deployment checks, not a new complete release rehearsal.
+
+The demo film uses seven real browser recordings, free local Marius narration and burned-in captions. Source labels remain visible. One scene shows a successful local live CoinGecko resolution and explicitly distinguishes the public synthetic-data deployment. Recording accounts are test identities, not user traction. Per-scene browser error lists, exported duration and encoding details appear in videos/mod-demo/verification.json.
+
+The README now describes the separate hackathon feature and links the origin disclosure. Initial standalone Git history begins with commit 84cf7a9 on 10 December and does not independently prove the inherited baseline's authoring date. Organizer confirmation remains unobtained. A draft question is prepared but was not sent.
+
+Human playtests and another complete release rehearsal were skipped at the owner's request. The existing protocol is docs/PLAYTEST.md. Final hackathon submission and organizer communication were not authorized or performed.
+
+Final video export: 149.144 seconds, 1920 × 1080, 30 fps, H.264 video and AAC audio, about 10 MB. Selected frames were reviewed after refining narration/interaction timing. Audio analysis showed a decoded peak of -1.2 dB. All seven captured scenes reported zero browser errors. Public video files and captions are attached to the hackathon-demo-v0.14 GitHub release. YouTube upload is pending the owner's browser-profile choice.
+
+Public /mod/demo and /mod/studio loaded at 1440 and 393 pixels. Both comparisons were visible, with zero page errors and zero horizontal overflow in the four route/viewport checks. The full staged Git object scan covered 453 blobs and found no known local credential values or common credential patterns. No private environment files, raw recordings, generated voice audio, model weights or credential state were staged.

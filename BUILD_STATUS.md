@@ -1,3 +1,13 @@
+# Latest submission preparation, 10 December 2026
+
+The owner approved public source publication and sandbox-only public hosting. Repository: https://github.com/cybort360/mod-market-games. Railway target: https://mod-production-1702c0e9.up.railway.app/mod/demo. Public readiness and desktop/mobile page-load checks passed. The 2:29 captioned demo video is rendered and reviewed. Publication evidence appears in docs/HACKATHON_VERIFICATION.md.
+
+The current app includes the refined City/War controls and Studio editor, library, form-based Market Objects, protected deletion, error navigation and Project menu. Latest local checks: 136 unit tests, 21 scoped Studio/browser checks and 16 scoped visual/accessibility checks passed. These are separate from the earlier complete PostgreSQL runs below. Human playtests and another complete release rehearsal were skipped at the owner's request.
+
+Origin and inherited work are disclosed in docs/submission/ORIGIN.md. Organizer approval has not been obtained. Earlier entries below are historical records, including past local-only status.
+
+---
+
 # MOD build status: v0.14, hackathon demo journey (2026-12-10)
 
 Kept local at the owner's request. Local Git initialized, no remote publication. Full current evidence: [docs/HACKATHON_VERIFICATION.md](docs/HACKATHON_VERIFICATION.md).

@@ -1,0 +1,53 @@
+{
+  "durationSeconds": 149.08,
+  "resolution": "1920x1080",
+  "fps": 30,
+  "actualBrowserRecordings": true,
+  "narration": "Pocket TTS, Marius",
+  "publicDataMode": "synthetic sandbox",
+  "liveSegmentRecordedLocally": true,
+  "scenes": [
+    {
+      "scene": "01-compare",
+      "start": 0,
+      "duration": 21.8,
+      "browserErrors": []
+    },
+    {
+      "scene": "02-play",
+      "start": 21.8,
+      "duration": 19.4,
+      "browserErrors": []
+    },
+    {
+      "scene": "03-live",
+      "start": 41.2,
+      "duration": 22.2,
+      "browserErrors": []
+    },
+    {
+      "scene": "04-create",
+      "start": 63.4,
+      "duration": 19.88,
+      "browserErrors": []
+    },
+    {
+      "scene": "05-editor",
+      "start": 83.28,
+      "duration": 24.68,
+      "browserErrors": []
+    },
+    {
+      "scene": "06-publish",
+      "start": 107.96,
+      "duration": 16.12,
+      "browserErrors": []
+    },
+    {
+      "scene": "07-close",
+      "start": 124.08,
+      "duration": 25.0,
+      "browserErrors": []
+    }
+  ]
+}

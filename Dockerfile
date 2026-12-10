@@ -7,11 +7,11 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY tsconfig.json ./
+COPY tsconfig.json tsconfig.build.json ./
 COPY scripts ./scripts
 COPY src ./src
 COPY public ./public
-RUN NODE_ENV=production node scripts/build-client.ts && npx tsc -p . --noEmit
+RUN NODE_ENV=production node scripts/build-client.ts && npx tsc -p tsconfig.build.json --noEmit
 
 # ---- runtime: production deps only, non-root ----
 FROM node:24-bookworm-slim AS runtime

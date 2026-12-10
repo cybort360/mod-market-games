@@ -1,3 +1,15 @@
+# Current MOD public demo
+
+Public endpoint: https://mod-production-1702c0e9.up.railway.app/mod/demo. Final readiness evidence is recorded in HACKATHON_VERIFICATION.md.
+
+The demo uses a dedicated Railway project, one persistent Node service, and a dedicated PostgreSQL database. Live CoinGecko access and payments are disabled by the owner's choice. A newly generated attestation signing key is stored only in Railway service variables. The production image uses `tsconfig.build.json` to typecheck shipped application/build code without depending on excluded test helpers.
+
+New Railway services use `.railway/railway.ts` for the Docker builder, pre-deploy migrations, one replica, and `/api/health/ready` healthcheck. Variables are explicitly unmanaged by IaC, preserving server-side secrets. The imported database and volume are retained. Run `railway config plan --environment production` before `railway config apply --environment production --yes`. The public source includes no credentials. The old `railway.json` below is retained as a legacy reference.
+
+The following operations guide describes a complete deployment. Current demo status and deliberately skipped checks take precedence over historical instructions.
+
+---
+
 # Deploying MOD
 
 **Status (2026-12-10): kept local at the owner’s request.** The owner chose to prepare the deployment without creating hosting resources. Everything below is ready to run; nothing has been verified on a public host. See BUILD_STATUS.md.

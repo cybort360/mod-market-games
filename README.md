@@ -2,7 +2,9 @@
 
 **Hackathon build v0.14.** MOD is a standalone platform for creating, playing, publishing and remixing games whose mechanics are driven by financial market data. It is an independent product with no dependency on FOUNDRY/FORGE.
 
-- **Start the demo:** open `/mod/demo`, compare two rules using one snapshot, then continue into guided Studio.
+- **Start the demo:** [open the public comparison](https://mod-production-1702c0e9.up.railway.app/mod/demo), then continue into guided Studio. The public deployment uses labelled synthetic data, with live access disabled. Public readiness passed on 10 December 2026. Deployment evidence is recorded in [submission verification](docs/HACKATHON_VERIFICATION.md).
+- **Source:** [cybort360/mod-market-games](https://github.com/cybort360/mod-market-games).
+- **Demo video:** [2:29 narrated, captioned MP4 and subtitle file](https://github.com/cybort360/mod-market-games/releases/tag/hackathon-demo-v0.14). YouTube publication awaits the owner’s browser-profile choice.
 - **Current verification:** [docs/HACKATHON_VERIFICATION.md](docs/HACKATHON_VERIFICATION.md)
 - **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Market data sources, calculations and limitations:** [docs/MARKET_DATA.md](docs/MARKET_DATA.md)
@@ -16,15 +18,18 @@
 - **Original v0.2 handoff and acceptance checklist:** [HANDOFF.md](HANDOFF.md)
 - **Hackathon submission package and 3-minute demo:** [SUBMISSION.md](SUBMISSION.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
 
-**Origin.** MOD began in a shared FORGE foundation and was split into this independent repository. The repository's files date from 2 Dec 2026. The earlier implementation was built here in December 2026: the architecture, PostgreSQL, the Market Object SDK, the game runtime and three games, MOD Studio, the platform, the Solana layer, the redesign and the hardening. Eligibility of the shared v0.2 baseline is being confirmed with the organizers (see SUBMISSION.md §15).
+**Origin and hackathon scope.** MOD inherits a shared FORGE foundation. The separate hackathon feature is the one-snapshot comparison → guided creation → test → immutable publication → attributed remix journey. The first standalone commit, `84cf7a9`, records the combined snapshot on 10 December 2026. Earlier baseline authoring dates are not established by this Git history. [Origin disclosure and evidence](docs/submission/ORIGIN.md). Organizer confirmation has not been obtained.
 
 ## Built on 10 December 2026
 
-v0.14 adds a playable, one-snapshot rule comparison at `/mod/demo`, a guided Studio creation path, visible session consequences, a public-link copy action, and fixes for duplicated project ownership and Studio accessibility. Earlier build history is recorded in BUILD_STATUS.md.
+v0.14 connects a playable, one-snapshot rule comparison to guided Studio, repeatable testing, publishing and remixing. The current build also includes improved City and War controls, a searchable Studio library, collapsible panels, a visual Market Object editor, protected deletion with Undo, direct error navigation and a compact Project menu.
 
-![Compare market rules](docs/screenshots/hackathon/comparison-desktop.png)
-![MOD Studio rules graph](docs/screenshots/05-studio-rules-graph.png)
-![Volatility gameplay](docs/screenshots/02-volatility-gameplay.png)
+![Same market snapshot, two playable rules](docs/screenshots/hackathon/comparison-desktop.png)
+![Current Studio rules graph](docs/screenshots/hackathon/studio-workspace-desktop.png)
+![Visual Market Object editor](docs/screenshots/hackathon/studio-object-editor-desktop.png)
+![Narrative Wars controls](docs/screenshots/hackathon/wars-controls-desktop.png)
+
+Latest scoped verification: 136 unit tests, 21 Studio/browser journeys and 16 Studio visual/accessibility checks passed. These counts describe the latest local Studio work. Earlier complete PostgreSQL results have separate dates and scope in [verification](docs/HACKATHON_VERIFICATION.md). Human playtests and an additional complete release rehearsal were skipped at the owner's request. The existing [playtest protocol](docs/PLAYTEST.md) remains available.
 
 ## How the CoinGecko API is used
 

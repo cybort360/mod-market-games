@@ -2,13 +2,13 @@
 
 **Track:** Long Tail, a CoinGecko API hackathon on Solana. Consumer Apps.
 
-**Status at 2026-12-10:** working hackathon build v0.14, kept local at the owner’s request. Everything in this document marked as verified was run on the author's machine. Fields that don't exist yet are marked **NOT YET AVAILABLE**. Nothing in this file is a projected or invented number.
+**Status at 2026-12-10:** working hackathon build v0.14. The owner has approved public source publication and a synthetic-data public deployment. Everything in this document marked as verified was run on the author's machine. Fields that don't exist yet are marked **NOT YET AVAILABLE**. Nothing in this file is a projected or invented number.
 
 | Field | Value |
 |---|---|
-| Public product URL | **NOT YET AVAILABLE.** Not deployed. Deployment is prepared (`Dockerfile`, `railway.json`, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) but no hosting resources have been created. |
-| Repository URL | **NOT YET AVAILABLE.** Local Git initialized. No remote or public GitHub repository yet. A public repository is required by the rules. |
-| Demo video (≤ 3 min) | **NOT YET RECORDED.** The script is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md). |
+| Public product URL | https://mod-production-1702c0e9.up.railway.app/mod/demo. Public synthetic-data demo. Production readiness passed on 10 December 2026. |
+| Repository URL | https://github.com/cybort360/mod-market-games |
+| Demo video (≤ 3 min) | 2:29 narrated, captioned MP4: https://github.com/cybort360/mod-market-games/releases/tag/hackathon-demo-v0.14. YouTube upload awaits the owner’s Chrome-profile selection. Source, captions, and verification are under videos/mod-demo. |
 | CoinGecko API key | Claimed (Analyst access, `CG_PLAN=pro`). Live data **verified again 2026-12-10** with `npm run coingecko:check` (see §5). |
 
 ---
@@ -165,8 +165,8 @@ They were captured from a **local development database**. Every account in them 
 
 | | |
 |---|---|
-| ![Landing](docs/screenshots/01-landing.png) | ![Volatility gameplay](docs/screenshots/02-volatility-gameplay.png) |
-| ![Studio rules graph](docs/screenshots/05-studio-rules-graph.png) | ![Remix attribution](docs/screenshots/07-remix-attribution.png) |
+| ![Rule comparison](docs/screenshots/hackathon/comparison-desktop.png) | ![Studio workspace](docs/screenshots/hackathon/studio-workspace-desktop.png) |
+| ![Visual object editor](docs/screenshots/hackathon/studio-object-editor-desktop.png) | ![War controls](docs/screenshots/hackathon/wars-controls-desktop.png) |
 
 More in [docs/screenshots](docs/screenshots): Market City, Narrative Wars, published game, Solana verified links, Market Objects, mobile.
 
@@ -226,7 +226,7 @@ npm run solana:check
 ## 13. Known limitations and security assumptions
 
 **Release blockers:**
-- Kept local at the owner’s request. Local Git initialized. Public hosting, a public repository and a recorded submission video are pending.
+- Public source publication and a synthetic-data deployment are authorized. The public server has no CoinGecko key, and payments remain disabled. The final video status appears in the submission fields above.
 - Live CoinGecko data verified again 2026-12-10: 24 / 25 readings, every game binding resolved. Six-hour change needs accumulated observations.
 - Real devnet transactions not executed.
 - No third-party wallet tested.
@@ -246,12 +246,12 @@ npm run solana:check
 
 ## 14. Roadmap
 
-**Before the deadline (owner actions):**
-1. CoinGecko key configured and verified on 2026-12-10. Recheck before recording.
-2. Create the public repo.
-3. Deploy (Railway config ready).
-4. Record the video.
-5. Confirm eligibility (§15).
+**Submission preparation:**
+1. Public repository created at cybort360/mod-market-games. Source publication is authorized.
+2. Sandbox-only public Railway deployment is ready. The owner chose to keep the CoinGecko key local.
+3. The actual-browser video is rendered and reviewed at 2:29, with local narration and captions.
+4. Origin disclosure is complete. Organizer confirmation is not obtained (§15).
+5. Human playtests and another full release rehearsal were skipped at the owner’s request.
 
 **Next:**
 - A real-wallet devnet run (manual procedure in docs/SOLANA.md §9).
@@ -264,19 +264,12 @@ npm run solana:check
 
 ## 15. Origin and eligibility disclosure
 
-- **Origin:** MOD began as part of a shared **FORGE** foundation (a common codebase used for several prototypes) and was split into this independent repository.
-- **Timeline:**
-  - This repository's files date from **2 Dec 2026 00:35**, from a v0.2 baseline whose original authoring date is not recorded here.
-  - Everything in versions v0.3–v0.10 was built here between **2 and 3 December 2026**: TypeScript architecture, PostgreSQL, Market Object SDK, game runtime and the three games, MOD Studio, the platform, the Solana layer, the redesign and production hardening.
-  - [BUILD_STATUS.md](BUILD_STATUS.md) lists the versions.
-- **Rules that apply:**
-  - Projects must be built during the hackathon (1–15 Dec); an existing project may enter only with a clearly separate feature built from 1 Dec.
-  - "One project, one track."
-- **Not yet confirmed:**
-  - Whether the FORGE-derived v0.2 baseline counts as prior work.
-  - Whether other submissions derived from the same shared foundation affect eligibility.
-- **These have not been confirmed with the organizers and must not be assumed.** The team will confirm with the organizers (Superteam Earn listing, sponsor contact) before submitting.
+MOD inherits a shared FORGE foundation. The separate hackathon feature is a comparison that resolves one Solana trending-pool liquidity snapshot into two playable rule mappings, then carries the selected mapping through guided creation, repeatable testing, immutable publication and attributed remixing.
 
-Current rubric checked again 2026-12-10: usefulness, CoinGecko data, end-to-end execution, meaningful Solana integration, design and a clear three-minute demo. `/mod/demo` and the guided Studio path directly demonstrate those criteria.
+The first standalone Git commit is `84cf7a9`, on 10 December 2026 at 00:43:31 +01:00. It contains both the new feature and inherited code. This repository does not prove the original v0.2 baseline's authoring date. Later 10 December commits record the current controls and Studio improvements. Earlier development dates in BUILD_STATUS.md are project notes, not independent Git evidence.
 
-Sources for the rules: the [Superteam Earn listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data) and [hackathon hub](https://superteam.fun/earn/hackathon/long-tail), read 2026-12-03. The FAQ answers there did not render and were not read.
+The official listing permits an existing project with a new, clearly separate feature built from 1 December and described in the README. This document identifies the separate feature and discloses the inherited foundation. Organizer confirmation has not been obtained. No approval is claimed, and no organizer message has been sent.
+
+Full evidence: [origin disclosure](docs/submission/ORIGIN.md). A [draft organizer question](docs/submission/ORGANIZER_MESSAGE.md) is prepared for review.
+
+Rules and judging source: [official Consumer Apps listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data), checked 10 December 2026. The entry is intended for this one track.

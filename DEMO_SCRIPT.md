@@ -1,6 +1,8 @@
-# MOD submission demo, 2 minutes 50 seconds
+# MOD submission demo recording
 
-Record the real application at 1440 × 900. Keep the source labels visible. Use a creator account on PostgreSQL. Local preparation is complete. Public hosting and the final video upload are pending.
+The final recording uses the real application at a 1440 × 900 viewport, exported at 1920 × 1080 with narration and captions. The exact exported duration appears in videos/mod-demo/verification.json and remains below three minutes. Demo accounts run on the isolated local PostgreSQL preview. The live-data scene is labelled as a local recording. The public demo intentionally uses synthetic sandbox data and has payments disabled.
+
+The recorded narration is in videos/mod-demo/scenes.json. The sequence below is the original planning script, not a claim of second-exact final timestamps. Public app: https://mod-production-1702c0e9.up.railway.app/mod/demo. Public source: https://github.com/cybort360/mod-market-games. The final video link is listed in SUBMISSION.md.
 
 ## 0:00 to 0:20. The problem and result
 

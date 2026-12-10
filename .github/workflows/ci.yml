@@ -1,4 +1,5 @@
-# CI/CD for MOD. Not yet executed: this directory has no git remote (see BUILD_STATUS.md).
+# CI/CD for MOD. Public source: cybort360/mod-market-games.
+# Automatic deployment stays off unless DEPLOY_ENABLED and deployment secrets are explicitly configured.
 # Pull requests: typecheck, unit + integration (PostgreSQL), browser suites, Docker build + container smoke test.
 # main: the same, then deploy to Railway (needs the RAILWAY_TOKEN secret and the `production` environment).
 name: ci

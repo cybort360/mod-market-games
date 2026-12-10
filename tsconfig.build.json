@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "scripts/build-client.ts",
+    "scripts/migrate.ts",
+    "scripts/export-brand.ts"
+  ],
+  "exclude": [
+    "tests",
+    "dist",
+    "node_modules",
+    "videos"
+  ]
+}
