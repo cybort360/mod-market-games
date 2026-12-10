@@ -78,3 +78,12 @@ test('market rule comparison', async ({ page }) => {
   await ready(page);
   await expect(page).toHaveScreenshot('comparison.png', { fullPage: true, mask: [page.locator('#demo-status'), page.locator('#demo-game canvas')] });
 });
+
+test('studio market library', async ({ page }) => {
+  await page.goto('/mod/studio');
+  await page.getByTestId('template-storm').click();
+  if (!(await page.locator('#studio-library').isVisible())) await page.getByTestId('toggle-library').click();
+  await page.getByTestId('tab-market').click();
+  await ready(page);
+  await expect(page.locator('#studio-library')).toHaveScreenshot('studio-market-library.png');
+});

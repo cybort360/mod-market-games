@@ -62,3 +62,29 @@ for (const width of [1024, 393]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+for (const width of [1440, 393]) {
+  test(`Market library keeps full methodology and actions usable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/mod/studio');
+    await page.getByTestId('template-storm').click();
+    if (width < 1100) await page.getByTestId('toggle-library').click();
+    await page.getByTestId('tab-market').click();
+    const library = page.getByTestId('market-library');
+    await library.getByRole('textbox', { name: 'Search Market Objects' }).fill('SOL price');
+    const card = library.locator('.libitem').first();
+    await expect(card.locator('p')).toBeHidden();
+    await card.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(card.locator('p')).toBeVisible();
+    await expect(card.getByRole('link', { name: 'Inspect market data' })).toHaveAttribute('href', /\/mod\/market#mo\./);
+    expect(await library.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const nodes = page.locator('.react-flow__node');
+    const count = await nodes.count();
+    await card.getByRole('button', { name: 'Add node', exact: true }).click();
+    await expect(nodes).toHaveCount(count + 1);
+    await card.getByRole('button', { name: 'Customize', exact: true }).click();
+    await expect(page.getByTestId('object-editor')).toBeVisible();
+    await expect(library.locator('.libitem').filter({ hasText: '(custom)' })).toHaveCount(1);
+  });
+}

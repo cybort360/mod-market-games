@@ -15,6 +15,8 @@ MOD Studio is a visual workspace for creating, testing, publishing and remixing 
 | Inspector | Selected node: parameters, plus an accessible input-connection selector (an alternative to dragging), duplicate and delete. Otherwise: project settings (title, description, creator, theme, accent colour, tagline, cover image), scene settings and market bindings. |
 | Bottom panel | Test settings, focused test view, stale-preview indicator, **Balance**, **Game preview** (the real game shell), **Rules debugger** (issues linked to nodes, execution order, live node values), **Timeline** (each rules evaluation: market inputs, rules fired, effects applied) |
 
+Built-in Market Object cards separate units and observation windows from expandable methodology. Add node and Customize use a two-column action row, with the inspection link beneath. Project-object actions share the same wrapping layout.
+
 Library and Inspector toggle independently without removing graph state. The Inspector header returns to Project settings. On smaller screens, panels start closed to give the canvas room. Focus test area hides the graph while keeping the game mounted. Changes to the draft or market settings mark the previous preview until another test runs.
 
 **Keyboard shortcuts:**

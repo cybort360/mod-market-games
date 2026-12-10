@@ -100,7 +100,18 @@
 .paletteitem small { font-weight: 400; color: var(--mist); font-size: 12px; line-height: 1.5; }
 .groupitem { display: flex; align-items: center; gap: 2px; }
 .groupitem .paletteitem { flex: 1; min-width: 0; }
-.libitem { border: 1px solid var(--hair); border-radius: var(--r-sm); padding: var(--s2); display: grid; gap: 4px; font-size: 12.5px; background: var(--lift); }
+.market-library { min-width: 0; gap: 20px; }
+.market-library > input { width: 100%; min-width: 0; }
+.libitem { min-width: 0; border: 1px solid var(--hair); border-radius: var(--r-sm); padding: 14px 12px; display: grid; gap: 12px; font-size: 13px; background: var(--lift); overflow-wrap: anywhere; }
+.libitem > b { font-size: 13px; line-height: 1.5; }
+.libitem-meta { color: var(--mist); font-size: 12px; line-height: 1.5; }
+.libitem-method { font-size: 12px; line-height: 1.6; color: var(--mist); }
+.libitem-method summary { cursor: pointer; color: var(--paper); padding-block: 4px; }
+.libitem-method p { margin: 10px 0 0; }
+.libitem-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.workspace .libitem-actions button { min-width: 0; min-height: 40px; padding: 8px 6px; font-size: 12px; white-space: normal; }
+.libitem-inspect { grid-column: 1 / -1; justify-self: start; padding-block: 8px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Studio start screen */
 .studio-home { display: grid; gap: 36px; max-width: 1120px; margin: 0 auto; padding-block: 16px 48px; }
 @media (max-width: 720px) { .studio-home { gap: var(--s6); } .studio-home > .notice { margin-top: calc(var(--s6) * -1 + var(--s4)); } }
@@ -264,7 +275,7 @@ button.danger:hover:not(:disabled) { color: #FFB3C0; background: rgba(255, 122, 
   .tb-ship { flex: 1 1 100%; margin-left: 0; flex-wrap: wrap; }
   .ws-top .tb-status { max-width: 100%; flex: 1 1 100%; justify-content: flex-start; }
   .ws-top button.small, .ws-top .button.small { min-height: 40px; }
-  .workspace .sidetab, .workspace .inspector-panel-head button { min-height: 44px; }
+  .workspace .sidetab, .workspace .inspector-panel-head button, .workspace .libitem-actions button, .libitem-inspect, .libitem-method summary { min-height: 44px; }
   .ws-panel-head > span { display: none; }
   .canvas-head span { display: none; }
   .testcontrols { gap: 12px; }
