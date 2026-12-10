@@ -154,6 +154,18 @@ A fixed-timestep (60 Hz) arcade survival game.
 
 **Asynchronous turn-based territory control:** one player against three AI factions on 12 territories. Asynchronous competition works through challenges and dailies: every player faces the identical seed, market inputs and faction, and server-verified scores go on a leaderboard. Real-time multiplayer is not implemented.
 
+### Controls
+
+The sticky turn bar shows the current turn and remaining orders. Map, Orders and Research buttons move focus to each section. End turn lets rival factions complete their moves.
+
+Map clicks inspect territories. Clicking a territory you own also selects the command origin. Attacks and moves require their explicit buttons in the adjacent-territory cards. Native territory pickers provide a mobile and keyboard alternative to the map.
+
+Recruiting and sending use separate number fields with steppers. Recruiting supports 1–50 troops and a Max affordable preset. Sending supports 1, Half and Max presets and keeps one troop at the origin. Invalid amounts stay visible and disable the relevant actions. Editing a quantity preserves the input element and keyboard focus.
+
+Each adjacent-territory card shows the defending troop count, attack and defense strengths, and the battle-roll variation. The preview reports an advantage or disadvantage, rather than a probability. Costs and blocked-action requirements appear beside structures, recruitment and research. Moves and attacks spend one order. Recruitment, construction and research spend resources.
+
+Use arrow keys to move focus across map rows and columns. Enter or Space inspects the focused territory. Ctrl/⌘ + Enter ends the turn while focus is inside the game, excluding editable fields. Action feedback uses a persistent live region.
+
 **Factions and their market narratives:**
 
 | Faction | Narrative | CoinGecko category (id confirmed 2026-12-02) |

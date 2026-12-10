@@ -103,3 +103,63 @@
   .city :is(#city-construction, #city-policy, #city-research), .city-choice-list button { scroll-margin-top: 230px; }
 }
 }
+
+@layer games {
+/* Narrative Wars: inspect the map, prepare a force, then issue an explicit order. */
+.wars-command { position: sticky; top: 80px; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: #17150F; border: 1px solid #4A3F29; border-radius: 12px; box-shadow: 0 8px 24px rgba(3, 4, 12, .2); }
+.wars-command > div { flex: 1 1 200px; display: grid; gap: 4px; }
+.wars-command b { font-size: 14px; }
+.wars-command small { color: var(--mist); font-size: 12px; }
+.wars-section-nav { display: flex; gap: 4px; }
+.wars-section-nav button { min-height: 40px; font-size: 12px; padding-inline: 12px; }
+.wars #wars-end { min-height: 46px; padding-inline: 20px; }
+.wars-income { margin-top: 10px; color: var(--mist); font-size: 13px; }
+.wars-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.wars-section-head h3 { margin: 0; font-size: 22px; }
+.wars-section-head p { font-size: 13px; margin-top: 8px; max-width: 60ch; }
+.wars-section-head > span { color: var(--gold-soft); font-size: 13px; }
+.wars-map-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.wars-map-selects label { min-width: 0; }
+.wars #wars-inspected { padding: 14px 16px; background: var(--well); border-left: 3px solid var(--gold); border-radius: 6px; }
+.wars #wars-inspected h4 { margin: 0 0 6px; font-size: 15px; }
+.wars #wars-inspected p { font-size: 13px; margin-bottom: 4px; }
+.wars #wars-inspected small, .wars-key-help { color: var(--mist); font-size: 12px; line-height: 1.6; }
+.wars .wars-orders-panel { gap: 24px; }
+.wars h4 { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+.wars #wars-selected > div > p { font-size: 13px; margin-top: 10px; }
+.wars-troop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.wars-troop-control { display: grid; gap: 12px; align-content: start; min-width: 0; padding: 16px; border: 1px solid var(--hair-strong); border-radius: 12px; background: var(--well); }
+.wars-troop-control h4 { margin-bottom: 0; }
+.wars-troop-control > p { color: var(--mist); font-size: 13px; }
+.wars-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+.wars-stepper button { padding: 0; min-height: 44px; font-size: 20px; }
+.wars-stepper input { min-width: 0; width: 100%; text-align: center; font-weight: 650; font-size: 16px; min-height: 44px; }
+.wars [data-wars-part="recruit"], .wars [data-wars-part="send"] { display: grid; gap: 12px; }
+.wars-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.wars-presets button { flex: 1; min-height: 44px; font-size: 12px; padding-inline: 10px; }
+.wars :is(#wars-recruit-note, #wars-send-note) { min-height: 42px; color: var(--mist); font-size: 12px; line-height: 1.6; }
+.wars #wars-recruit { min-height: 46px; }
+.wars-target-grid, .wars-structure-grid, .wars-research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.wars-target, .wars-structure, .wars-tech { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--hair-strong); border-radius: 12px; background: var(--well); }
+.wars-target.inspected { border-color: var(--gold); }
+.wars :is(.wars-target, .wars-structure, .wars-tech) h4 { margin: 0; }
+.wars :is(.wars-target, .wars-structure, .wars-tech) :is(p, small) { color: var(--mist); font-size: 12px; line-height: 1.6; }
+.wars :is(.wars-target, .wars-structure, .wars-tech) button { margin-top: auto; white-space: normal; min-height: 44px; padding: 10px 14px; }
+.wars :is(#wars-map-section, #wars-selected, #wars-research-section) { scroll-margin-top: 90px; }
+.wars [data-wars-group]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.wars .wars-history p { font-size: 12px; margin-block: 12px; }
+.wars #wars-factions { min-width: 520px; }
+.wars .tablewrap { max-width: 100%; }
+.wars-feedback { font-size: 13px; }
+@media (max-width: 720px) {
+  .wars-command { top: 76px; gap: 10px; padding: 10px 12px; }
+  .wars-command > div { flex-basis: 150px; }
+  .wars-command small { font-size: 11px; }
+  .wars #wars-end { min-height: 44px; padding-inline: 14px; }
+  .wars-section-nav { order: 2; flex-basis: 100%; }
+  .wars-section-nav button { flex: 1; }
+  .wars-troop-grid, .wars-map-selects, .wars-target-grid, .wars-structure-grid, .wars-research-grid { grid-template-columns: 1fr; }
+  .wars :is(#wars-map-section, #wars-selected, #wars-research-section) { scroll-margin-top: 140px; }
+  .wars :is(.wars-target, .wars-structure) button { min-height: 48px; }
+}
+}

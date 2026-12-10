@@ -57,12 +57,16 @@ test('mobile play: Market City by touch, Volatility hold controls, Narrative War
 
   await page.goto('/mod/play/2');
   await closeTutorial(page);
-  await expect(page.locator('.wars h3').first()).toHaveText('Genesis Plateau');
-  // Tapping an adjacent enemy territory attacks it from the selected capital.
+  await expect(page.locator('#wars-selected h3')).toHaveText('Genesis Plateau');
+  // A map tap inspects a territory. An explicit attack button spends the order.
   const target = page.locator('[data-territory="1"]');
   const label = await target.getAttribute('aria-label');
   await target.tap();
-  await expect(page.locator('[data-territory="1"]')).not.toHaveAttribute('aria-label', label!);
+  await expect(page.locator('#wars-inspected')).toContainText('Hashwood');
+  await expect(page.locator('[data-territory="1"]')).toHaveAttribute('aria-label', label!);
+  await expect(page.locator('#wars-orders')).toHaveText('4');
+  await page.locator('[data-attack="1"]').tap();
+  await expect(page.locator('#wars-orders')).toHaveText('3');
   await noOverflow(page);
 });
 

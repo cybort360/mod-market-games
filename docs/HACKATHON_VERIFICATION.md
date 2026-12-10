@@ -91,3 +91,12 @@ The City renderer now has a sticky month bar, section navigation, readable purch
 TypeScript and the optimized client build passed. Four control regressions passed: build and capacity focus, demolition confirm/cancel/Escape, pending-event focus and blocking, and 375-pixel touch navigation. Four desktop/mobile visual and accessibility checks passed against the refreshed City snapshots. The existing City full playthrough, save/resume, storm-risk and server-verified winning challenge tests also passed during the browser run.
 
 Desktop (1440 × 1000) and Pixel 7 inspection found no horizontal overflow. Screenshots are under `docs/screenshots/hackathon/city-controls-*.png`.
+
+
+## Narrative Wars controls, 10 December
+
+Narrative Wars now has a sticky turn and order bar, section navigation, explicit attacks, separate recruitment and sending fields, quantity steppers and presets, mobile territory pickers, battle previews, visible costs and requirements, preserved keyboard focus, and a persistent action announcement region. Map clicks inspect territories. The battle rules, action formats and score calculations are unchanged.
+
+Eight control and mobile browser checks passed. They cover map inspection without spending orders, arrow-key focus, independent quantities, invalid amounts, resource costs, garrison limits, blocked-action focus, explicit touch attacks, and the existing mobile game journeys. The four focused War regressions passed again after final section-spacing adjustments.
+
+The full Narrative Wars playthrough and a winning locked challenge completed through the updated controls. The server accepted the winning score after replaying the submitted actions. The City winning challenge also passed in this run. All four desktop/mobile visual and accessibility checks passed against the refreshed baselines without updating them. The inspected desktop and mobile layouts had zero horizontal overflow. Screenshots are under `docs/screenshots/hackathon/wars-*.png`.

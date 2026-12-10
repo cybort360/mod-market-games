@@ -355,7 +355,7 @@ test('Narrative Wars: win a locked challenge through the UI and get a server-ver
     if (a.type === 'end') await page.locator('#wars-end').click();
     else if (a.type === 'research') await page.locator(`[data-tech="${a.tech}"]`).click();
     else if (a.type === 'build') { await select(a.territory!); await page.locator(`[data-structure="${a.structure}"]`).click(); }
-    else if (a.type === 'recruit') { await select(a.territory!); await setQty(a.n!); await page.locator('#wars-recruit').click(); }
+    else if (a.type === 'recruit') { await select(a.territory!); await page.locator('#wars-recruit-qty').fill(String(a.n!)); await page.locator('#wars-recruit-qty').dispatchEvent('change'); await page.locator('#wars-recruit').click(); }
     else { await select(a.from!); await setQty(a.n!); await page.locator(`[data-${a.type}="${a.to}"]`).click(); }
   }
   await expect(page.locator('#g-result')).toHaveText('You won!');
