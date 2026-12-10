@@ -19,7 +19,7 @@ import { api, type PublicUser, type Resolution } from '../api.ts';
 import { BalancePanel, DEFAULT_SETUP, ManualValues, TestControls, prepareRun, type TestSetup } from './Testing.tsx';
 type _Draft = { id: string; spec: GameSpec };
 import { mountGame } from '../game/mount.ts';
-import { GAME_PITCH, editedAgo } from './home.ts';
+import { GAME_PITCH, STUDIO_HOME, editedAgo } from './home.ts';
 import { useHistory } from './history.ts';
 import { ModNode, type ModNodeData } from './ModNode.tsx';
 import { newNode, nextId, paramOptions, summary, supportedNodes } from './options.ts';
@@ -101,7 +101,7 @@ function ProjectList({ author, onOpen }: { author: string; onOpen: (p: Project) 
   return (
     <div className="studio-home" data-testid="studio-home">
       <header className="sh-head">
-        <div><h2>Studio</h2><p>Make a game that reacts to the market. Drafts save on this device as you work.</p></div>
+        <div><h1>{STUDIO_HOME.title}</h1><p>{STUDIO_HOME.description}</p></div>
         <button className="secondary small" onClick={() => fileRef.current?.click()}>Import spec…</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden data-testid="import-file" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const spec = importSpec(await f.text()); onOpen(projects.create({ ...spec, title: `${spec.title.slice(0, 60)} (imported)`, author })); } catch (err) { setMsg((err as Error).message); } }} />
       </header>
@@ -121,7 +121,7 @@ function ProjectList({ author, onOpen }: { author: string; onOpen: (p: Project) 
         </li>)}</ul>
       </section> : null}
       <section className="studio-guide-start panel" aria-label="Guided first game">
-        <div><h3>Your first market rule</h3><p>Change how Solana liquidity shapes a flight course, test with fixed seeds, then publish your version.</p></div>
+        <div><h3>{STUDIO_HOME.guidedTitle}</h3><p>{STUDIO_HOME.guidedDescription}</p></div>
         <a className="button amber" href="/mod/studio?guided=liquidity">Start guided game</a>
       </section>
       <section className="sh-section" aria-labelledby="sh-new">
@@ -130,8 +130,8 @@ function ProjectList({ author, onOpen }: { author: string; onOpen: (p: Project) 
           <span className="cover" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cover({ game: g }) }} />
           <div className="sh-game-text"><h4>{gameRegistry[g].title}</h4><p>{GAME_PITCH[g]}</p></div>
           <div className="sh-game-actions">
-            <button className="small" data-testid={`new-${g}`} onClick={() => onOpen(projects.create(blankSpec(g, author)))}><Icon icon={I.plus} size={15} />Blank</button>
-            {ti >= 0 ? <button className="secondary small" data-testid={`template-${ti}`} onClick={() => onOpen(projects.create({ ...structuredClone(templates[ti]!), author }))}>From template</button> : null}
+            <button className="small" data-testid={`new-${g}`} onClick={() => onOpen(projects.create(blankSpec(g, author)))}><Icon icon={I.plus} size={15} />Blank game</button>
+            {ti >= 0 ? <button className="secondary small" data-testid={`template-${ti}`} onClick={() => onOpen(projects.create({ ...structuredClone(templates[ti]!), author }))}>Use template</button> : null}
           </div>
         </article>; })}</div>
       </section>
@@ -157,6 +157,11 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('components');
   const [bottom, setBottom] = useState<Bottom>('preview');
+  const [libraryHidden, setLibraryHidden] = useState(() => matchMedia('(max-width: 1100px)').matches);
+  const [inspectorHidden, setInspectorHidden] = useState(() => matchMedia('(max-width: 720px)').matches);
+  const [focusTest, setFocusTest] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const testDockRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [edgeSel, setEdgeSel] = useState<string[]>([]);
   const [objEdit, setObjEdit] = useState<string | null>(null);
@@ -193,6 +198,8 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const issues = useMemo(() => (check.ok ? NO_ISSUES : check.issues), [check]);
   const nodeIssues = useMemo(() => { const m = new Map<string, string[]>(); for (const i of issues) { const mm = /^graph\.nodes\.([^.]+)/.exec(i.path); if (mm) m.set(mm[1]!, [...(m.get(mm[1]!) ?? []), i.message]); } return m; }, [issues]);
   const values = preview.mod?.lastValues ?? NO_VALUES;
+  const testSignature = useMemo(() => JSON.stringify({ spec: check.ok ? check.spec : spec, setup }), [check, spec, setup]);
+  const previewStale = testedSpec !== null && testedSpec !== testSignature;
 
   const [rfNodes, setRfNodes] = useState<Node[]>([]);
   useEffect(() => {
@@ -231,6 +238,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
     const pos = at ?? { x: 40 + (graph.nodes.length % 4) * 240, y: 40 + Math.floor(graph.nodes.length / 4) * 170 };
     setGraph({ ...graph, nodes: [...graph.nodes, newNode(spec, type, id, pos, overrides)] });
     setSelected([id]);
+    setInspectorHidden(false);
     return id;
   };
   const deleteSelection = () => {
@@ -260,8 +268,10 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   async function runPreview() {
     const request = ++previewSeq.current;
     setBottom('preview');
+    testDockRef.current?.scrollIntoView({ block: 'start' });
     previewGame.current?.dispose();
-    if (!check.ok) { setPreview({ resolution: null, error: `Fix ${issues.length} validation issue(s) first (see Rules debugger).`, running: false, mod: null }); return; }
+    if (!check.ok) { setPreparing(false); setPreview({ resolution: null, error: `Fix ${issues.length} validation issue(s) first (see Rules debugger).`, running: false, mod: null }); return; }
+    setPreparing(true);
     setPreview((p) => ({ ...p, running: true, error: null }));
     try {
       const run = await prepareRun(check.spec, setup);
@@ -273,6 +283,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
       const ctl = g.controller();
       if (ctl) { setTestedSpec(JSON.stringify({ spec: check.spec, setup })); const tick = () => { const c = g.controller(); setPreview((p) => ({ ...p, mod: (c?.state as { mod?: ModState } | undefined)?.mod ?? null, seed: c?.session.seed })); }; ctl.subscribe(tick); tick(); }
     } catch (e) { if (request === previewSeq.current) setPreview({ resolution: null, error: (e as Error).message, running: false, mod: null }); }
+    finally { if (request === previewSeq.current) setPreparing(false); }
   }
   useEffect(() => () => { previewSeq.current++; previewGame.current?.dispose(); }, []);
 
@@ -335,7 +346,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
   const def = gameRegistry[spec.game];
 
   return (
-    <div className="workspace" data-testid="workspace">
+    <div className="workspace" data-testid="workspace" data-library={libraryHidden ? 'closed' : 'open'} data-inspector={inspectorHidden ? 'closed' : 'open'} data-test-focus={focusTest ? 'on' : 'off'}>
       <div className="ws-top" role="toolbar" aria-label="Project">
         <div className="tb-group tb-project">
           <a className="button ghost small tb-back" href="/mod/studio"><Icon icon={I.back} size={16} /> Projects</a>
@@ -343,18 +354,21 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <div className="tb-title"><b data-testid="ws-title">{spec.title}</b>
             <small><span>{def.title}</span>{project.parent ? <span data-testid="remix-of">Remix of {project.parentTitle ?? project.parent.slice(0, 8)}</span> : null}<span className={savedAt ? 'tb-saved' : ''} data-testid="autosave">{savedAt ? `Draft saved ${savedAt}` : 'Draft'}</span></small></div>
         </div>
-        <div className="tb-group">
+        <div className="tb-group tb-edit">
           <button className="ghost small tb-icon" data-testid="undo" disabled={!hist.canUndo} onClick={hist.undo} title="Undo (Ctrl+Z)" aria-label="Undo"><Icon icon={I.undo} size={16} /></button>
           <button className="ghost small tb-icon" data-testid="redo" disabled={!hist.canRedo} onClick={hist.redo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><Icon icon={I.redo} size={16} /></button>
           <span className="tb-sep" aria-hidden="true" />
           <button className="ghost small" data-testid="save-version" onClick={() => saveVersion()} title="Ctrl+S"><Icon icon={I.save} size={15} />Save version</button>
           <button className="ghost small" data-testid="open-history" onClick={() => setModal('history')}><Icon icon={I.history} size={15} />History ({project.versions.length})</button>
           <button className="ghost small" data-testid="export" onClick={() => { try { const blob = new Blob([exportSpec(spec)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${spec.title.replace(/[^\w-]+/g, '-').toLowerCase()}.mod.json`; a.click(); URL.revokeObjectURL(a.href); } catch (e) { say((e as Error).message); } }}><Icon icon={I.download} size={15} />Export</button>
+          <span className="tb-sep" aria-hidden="true" />
+          <button className="ghost small" data-testid="toggle-library" aria-expanded={!libraryHidden && !focusTest} aria-controls="studio-library" onClick={() => { setFocusTest(false); setLibraryHidden(focusTest ? false : !libraryHidden); }}>Library</button>
+          <button className="ghost small" data-testid="toggle-inspector" aria-expanded={!inspectorHidden && !focusTest} aria-controls="studio-inspector" onClick={() => { setFocusTest(false); setInspectorHidden(focusTest ? false : !inspectorHidden); }}>Inspector</button>
           <button className="ghost small tb-icon" onClick={() => setModal('shortcuts')} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><Icon icon={I.help} size={16} /></button>
         </div>
         <div className="tb-group tb-ship">
-          <button className={`ws-status tb-status ${check.ok ? 'good' : 'bad'}`} data-testid="validation" onClick={() => setBottom('debugger')} title={check.ok ? 'Open the rules debugger' : issues.map((i) => `${i.path ? i.path + ' ' : ''}${i.message}`).join('\n')}>{check.ok ? <><Icon icon={I.done} size={14} /> {`Valid · ${graph.nodes.length} nodes, ${graph.edges.length} connections`}</> : <><Icon icon={I.warn} size={14} /> <span>{`${issues.length} issue(s): ${issues[0]!.path ? issues[0]!.path + ' ' : ''}${issues[0]!.message}`}</span></>}</button>
-          <button className="secondary small" data-testid="run-test" onClick={() => void runPreview()} title="Ctrl+Enter"><Icon icon={I.play} size={14} /> Test</button>
+          <button className={`ws-status tb-status ${check.ok ? 'good' : 'bad'}`} data-testid="validation" onClick={() => setBottom('debugger')} title={check.ok ? 'Open the rules debugger' : issues.map((i) => `${i.path ? i.path + ' ' : ''}${i.message}`).join('\n')}>{check.ok ? <><Icon icon={I.done} size={14} /> <span>{`Valid · ${graph.nodes.length} nodes, ${graph.edges.length} connections`}</span></> : <><Icon icon={I.warn} size={14} /> <span>{`${issues.length} issue(s): ${issues[0]!.path ? issues[0]!.path + ' ' : ''}${issues[0]!.message}`}</span></>}</button>
+          <button className="amber small" data-testid="run-test" onClick={() => void runPreview()} disabled={preparing} title="Ctrl+Enter"><Icon icon={preparing ? I.hourglass : I.play} size={14} />{preparing ? 'Resolving…' : 'Test game'}</button>
           <button id="publish" className="small" data-testid="publish" onClick={() => void publish()} disabled={!check.ok}>{project.gameId ? 'Release version' : 'Publish'}</button>
         </div>
       </div>
@@ -364,23 +378,25 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           <li><b>1. Choose a rule</b><span>Solana trending-pool liquidity sets debris density.</span><div className="row">
             {(['original', 'reversed'] as const).map((rule) => { const low = rule === 'original' ? 90 : 20; const active = spec.rules.some((r) => r.target === 'density' && 'object' in r && r.object === 'mo.solana-trending.liquidity' && r.low === low && r.high === 110 - low); return <button key={rule} className="secondary small" data-testid={`guide-${rule}`} aria-pressed={active} onClick={() => { update({ ...spec, rules: spec.rules.map((r) => r.target === 'density' ? { target: 'density', object: 'mo.solana-trending.liquidity', low, high: 110 - low } : r) }); setSetup({ ...DEFAULT_SETUP, scenario: 'storm', dataSeed: DEMO_SEED, gameSeed: DEMO_SEED }); }}>{rule === 'original' ? 'Thin liquidity, more debris' : 'Thin liquidity, less debris'}</button>; })}
           </div></li>
-          <li><b>2. Test your version</b><span>{testedSpec === JSON.stringify({ spec, setup }) ? 'Current rules tested. Try steering through the course below.' : 'Run the course, then reverse the rule and test again.'}</span><button className="secondary small" disabled={!check.ok} onClick={() => { void runPreview(); previewRef.current?.scrollIntoView({ block: 'start' }); }}>Test guided game</button></li>
+          <li><b>2. Test your version</b><span>{testedSpec === testSignature ? 'Current rules tested. Try steering through the course below.' : 'Run the course, then reverse the rule and test again.'}</span><button className="secondary small" disabled={!check.ok} onClick={() => { void runPreview(); previewRef.current?.scrollIntoView({ block: 'start' }); }}>Test guided game</button></li>
           <li><b>3. Publish and share</b><span>Give your game a name in Project settings. Publishing preserves this version.</span><button className="small" disabled={!check.ok} onClick={() => void publish()}>Publish your version</button></li>
         </ol>
       </section> : null}
       {published ? <div className="notice good" data-testid="published">Published immutable version · <a className="publishlink" href={`/mod/p/${published.id}`}><u>Open public game</u> <Icon icon={I.external} size={14} /></a> <code>{location.origin}/mod/p/{published.id}</code><button className="secondary small" data-testid="copy-published-link" onClick={async () => { try { await navigator.clipboard.writeText(`${location.origin}/mod/p/${published.id}`); say('Public game link copied.'); } catch { say(`Copy this link: ${location.origin}/mod/p/${published.id}`); } }}>Copy game link</button>{published.slug ? <> · <a data-testid="game-page" href={`/mod/g/${published.slug}`}><u>Game page (stable URL)</u> <Icon icon={I.external} size={14} /></a></> : null}</div> : null}
       {toast ? <div className="notice" role="status" data-testid="toast">{toast}</div> : null}
-      <div className="ws-main">
-        <aside className="ws-left panel">
+      <div className="ws-main" hidden={focusTest}>
+        <aside className="ws-left panel" id="studio-library" aria-label="Studio library" hidden={libraryHidden}><div className="ws-panel-head"><b>Library</b><span>Build your rules</span></div>
           <div className="sidetabs" role="tablist" aria-label="Building blocks">{(['components', 'market', 'variables', 'objectives'] as Tab[]).map((t) => <button key={t} role="tab" aria-selected={tab === t} className="sidetab" data-testid={`tab-${t}`} onClick={() => setTab(t)}>{t === 'components' ? 'Nodes' : t[0]!.toUpperCase() + t.slice(1)}</button>)}</div>
           <div className="sidebody">
           {tab === 'components' ? <Palette spec={spec} onAdd={(t, o) => addNode(t, o)} groups={groups} onInsertGroup={insertGroup} onDeleteGroup={(g) => setDoomedGroup(g)} /> : null}
-          {tab === 'market' ? <MarketLibrary spec={spec} update={update} onAdd={(id) => addNode('market', { object: id })} onEdit={(id) => { setObjEdit(id); setSelected([]); }} /> : null}
+          {tab === 'market' ? <MarketLibrary spec={spec} update={update} onAdd={(id) => addNode('market', { object: id })} onEdit={(id) => { setObjEdit(id); setSelected([]); setInspectorHidden(false); }} /> : null}
           {tab === 'variables' ? <Variables spec={spec} update={update} /> : null}
           {tab === 'objectives' ? <Objectives spec={spec} update={update} /> : null}
           </div>
         </aside>
         <section className="ws-canvas" data-testid="canvas" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const t = e.dataTransfer.getData('application/mod-node'); if (!t) return; const [type, extra] = t.split('|'); addNode(type!, extra ? { object: extra } : {}, rf.screenToFlowPosition({ x: e.clientX, y: e.clientY })); }}>
+          <header className="canvas-head"><b>Rules graph</b><span>Drag between ports to connect nodes</span></header>
+          <div className="ws-flow">
           <ReactFlow nodes={rfNodes} edges={rfEdges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onConnect={connect} isValidConnection={(c) => !connectionError(c as Connection)}
             onSelectionChange={onSelectionChange}
             colorMode="dark" deleteKeyCode={null} multiSelectionKeyCode={MULTI_SELECT_KEYS} fitView fitViewOptions={{ maxZoom: 1 }} minZoom={0.2} maxZoom={2} proOptions={{ hideAttribution: false }}
@@ -390,8 +406,10 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
             {graph.nodes.length ? <MiniMap pannable zoomable position="bottom-right" style={{ width: 148, height: 96 }} ariaLabel="Overview of the rules graph" /> : null}
           </ReactFlow>
           {!graph.nodes.length ? <div className="canvas-empty" data-testid="canvas-empty"><b>Your rules graph is empty</b><p>Click or drag a node from the <strong>Nodes</strong> tab to place it here. Then drag from an output dot to an input dot to connect them.</p><small>Start with a Market Object: it feeds live market values into your rules.</small></div> : null}
+          </div>
         </section>
-        <aside className="ws-right panel" data-testid="inspector">
+        <aside className="ws-right panel" id="studio-inspector" data-testid="inspector" aria-label="Inspector" hidden={inspectorHidden}>
+          <div className="ws-panel-head inspector-panel-head"><b>Inspector</b><button className="ghost small" data-testid="project-settings-button" onClick={() => { setSelected([]); setEdgeSel([]); setObjEdit(null); }}>Project</button></div>
           {objEdit ? <ObjectEditor key={objEdit} spec={spec} id={objEdit} update={update} onClose={() => setObjEdit(null)} />
             : selNode ? <NodeInspector key={selNode.id} spec={spec} node={selNode} graph={graph} setGraph={setGraph} connectionError={connectionError} onDelete={deleteSelection} onDuplicate={duplicateSelection} issues={nodeIssues.get(selNode.id) ?? []} />
             : selected.length > 1 ? <div className="insp"><header className="insp-head"><h3>{selected.length} nodes selected</h3><p>Shift-click a node to add or remove it.</p></header>
@@ -401,17 +419,19 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
             : <ProjectSettings spec={spec} update={update} user={user} />}
         </aside>
       </div>
-      <div className="ws-bottom panel testpanel">
+      <div className="ws-bottom panel testpanel" ref={testDockRef} role="region" aria-label="Test workspace">
+        <div className="testpanel-title"><div><h2>Test your game</h2><p>Choose market inputs, run the draft, and inspect the result.</p></div><div className="row"><button className="secondary small" data-testid="focus-test-area" aria-pressed={focusTest} onClick={() => setFocusTest(!focusTest)}>{focusTest ? 'Show graph' : 'Focus test area'}</button><button className="amber small" data-testid="dock-run-test" disabled={preparing} onClick={() => void runPreview()}><Icon icon={preparing ? I.hourglass : I.play} size={14} />{preparing ? 'Resolving…' : 'Run test'}</button></div></div>
         <div className="testpanel-head">
           <div className="testtabs" role="tablist" aria-label="Test tools">{(['preview', 'debugger', 'timeline', 'balance'] as Bottom[]).map((t) => {
             const count = t === 'debugger' ? issues.length : t === 'timeline' ? preview.mod?.timeline.length ?? 0 : 0;
             return <button key={t} role="tab" aria-selected={bottom === t} className="testtab" data-testid={`bottom-${t}`} onClick={() => setBottom(t)}>{t === 'preview' ? 'Game preview' : t === 'debugger' ? 'Rules debugger' : t === 'timeline' ? 'Timeline' : 'Balance'}{count ? <span className={`testcount ${t === 'debugger' ? 'bad' : ''}`}>{count}</span> : null}</button>;
           })}</div>
-          <div className="testcontrols"><TestControls spec={spec} setup={setup} setSetup={setSetup} historicalBlocked={historicalNote} lastParams={preview.params ?? null} /></div>
+          <div className="testcontrols" role="group" aria-label="Market test settings"><TestControls spec={spec} setup={setup} setSetup={setSetup} historicalBlocked={historicalNote} lastParams={preview.params ?? null} /></div>
         </div>
         <div className="testpanel-body">
         <div className="testpane" hidden={bottom !== 'preview'}>
           {preview.error ? <div className="notice error" data-testid="preview-error">{preview.error}</div> : null}
+          {preview.resolution && previewStale ? <p className="notice warn" data-testid="preview-stale">Draft or market settings changed. Run another test to apply the changes.</p> : null}
           <ManualValues spec={spec} setup={setup} setSetup={setSetup} />
           {preview.resolution ? <div className="runinfo" data-testid="preview-inputs"><span className="runinfo-note">{preview.note}</span>
             {preview.resolution.bindings.map((b) => { const v = preview.params?.[b.target]; return <span key={b.target} className="runchip" data-testid={`input-${b.target}`} title={b.target}><span>{inputLabel(spec, b.target)}</span><b>{typeof v === 'number' ? Math.round(v * 100) / 100 : '—'}</b></span>; })}
@@ -420,7 +440,7 @@ function Workspace({ initial, user, community }: { initial: Project; user: Publi
           </div> : <p className="testempty">Press <b>Test</b> to play this draft with {setup.source === 'sandbox' ? 'synthetic sandbox' : setup.source} market inputs. Rules run inside the real game runtime.</p>}
           <div id="preview" ref={previewRef} className="preview" data-testid="preview" />
         </div>
-        {bottom === 'debugger' ? <Debugger issues={issues} spec={spec} values={values} onSelect={(id) => setSelected([id])} /> : null}
+        {bottom === 'debugger' ? <Debugger issues={issues} spec={spec} values={values} onSelect={(id) => { setSelected([id]); setInspectorHidden(false); setFocusTest(false); }} /> : null}
         {bottom === 'timeline' ? <Timeline mod={preview.mod} stepLabel={def.hooks.stepLabel} /> : null}
         <div hidden={bottom !== 'balance'}><BalancePanel spec={spec} setup={setup} valid={check.ok} /></div>
         </div>
@@ -496,15 +516,22 @@ function Modal({ title, description, footer, children, onClose, tone }: { title:
 }
 
 function Palette({ spec, onAdd, groups, onInsertGroup, onDeleteGroup }: { spec: GameSpec; onAdd: (type: string, overrides?: Record<string, string>) => void; groups: NodeGroup[]; onInsertGroup: (g: NodeGroup) => void; onDeleteGroup: (g: NodeGroup) => void }) {
-  const ok = supportedNodes(spec);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const available = supportedNodes(spec);
+  const ok = available.filter((d) => `${d.label} ${d.type} ${d.description} ${d.category}`.toLowerCase().includes(q));
+  const presets = MARKET_PRESETS.filter(([label, id]) => `${label} ${builtinObject(id)?.name ?? ''}`.toLowerCase().includes(q));
+  const matchingGroups = groups.filter((g) => g.name.toLowerCase().includes(q));
   return <div className="stack palette" data-testid="palette">
-    <div><div className="kicker">Market inputs</div>{MARKET_PRESETS.map(([label, id]) => <button key={label} draggable className="paletteitem" data-testid={`add-market-${label.toLowerCase().replace(/ /g, '-')}`} onDragStart={(e) => e.dataTransfer.setData('application/mod-node', `market|${id}`)} onClick={() => onAdd('market', { object: id })}>{label}<small>{builtinObject(id)?.name}</small></button>)}</div>
-    {CATEGORIES.map((c) => <div key={c.id}><div className="kicker">{c.label}</div>{ok.filter((d) => d.category === c.id).map((d) => <button key={d.type} draggable className="paletteitem" data-testid={`add-${d.type}`} title={d.description} onDragStart={(e) => e.dataTransfer.setData('application/mod-node', d.type)} onClick={() => onAdd(d.type)}>{d.label}</button>)}</div>)}
+    <label className="palette-search"><span>Find a building block</span><input type="search" placeholder="Search nodes and groups" aria-label="Search nodes and groups" data-testid="node-search" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+    {!ok.length && !presets.length && !matchingGroups.length ? <div className="palette-empty" role="status"><b>No matching building blocks</b><p>Try a node name, a market input, or a rule such as threshold.</p><button className="secondary small" onClick={() => setQuery('')}>Clear search</button></div> : null}
+    {presets.length ? <div><div className="kicker">Market shortcuts</div>{presets.map(([label, id]) => <button key={label} draggable className="paletteitem" data-testid={`add-market-${label.toLowerCase().replace(/ /g, '-')}`} onDragStart={(e) => e.dataTransfer.setData('application/mod-node', `market|${id}`)} onClick={() => onAdd('market', { object: id })}>{label}<small>{builtinObject(id)?.name}</small></button>)}</div> : null}
+    {CATEGORIES.map((c) => { const items = ok.filter((d) => d.category === c.id); return items.length ? <div key={c.id}><div className="kicker">{c.label}</div>{items.map((d) => <button key={d.type} draggable className="paletteitem" data-testid={`add-${d.type}`} title={d.description} onDragStart={(e) => e.dataTransfer.setData('application/mod-node', d.type)} onClick={() => onAdd(d.type)}>{d.label}</button>)}</div> : null; })}
     <div data-testid="groups"><div className="kicker">Your groups</div>
-      {groups.length ? groups.map((g) => <div key={g.id} className="groupitem"><button className="paletteitem" data-testid={`insert-group-${g.name}`} title={`Insert ${g.nodes.length} nodes${g.game !== spec.game ? ` (saved from a ${gameRegistry[g.game as GameId]?.title ?? g.game} project: some settings may need changing)` : ''}`} onClick={() => onInsertGroup(g)}>{g.name}<small>{g.nodes.length} nodes{g.game !== spec.game ? ` · from ${gameRegistry[g.game as GameId]?.title ?? g.game}` : ''}</small></button><button className="ghost small" aria-label={`Delete group ${g.name}`} onClick={() => onDeleteGroup(g)}>×</button></div>)
-        : <small className="muted">Select two or more nodes, then save them as a group to reuse them in any project on this device.</small>}
+      {matchingGroups.length ? matchingGroups.map((g) => <div key={g.id} className="groupitem"><button className="paletteitem" data-testid={`insert-group-${g.name}`} title={`Insert ${g.nodes.length} nodes${g.game !== spec.game ? ` (saved from a ${gameRegistry[g.game as GameId]?.title ?? g.game} project: some settings may need changing)` : ''}`} onClick={() => onInsertGroup(g)}>{g.name}<small>{g.nodes.length} nodes{g.game !== spec.game ? ` · from ${gameRegistry[g.game as GameId]?.title ?? g.game}` : ''}</small></button><button className="ghost small" aria-label={`Delete group ${g.name}`} onClick={() => onDeleteGroup(g)}>×</button></div>)
+        : <small className="muted">{q ? 'No matching saved groups.' : 'Select nodes and save a group to reuse a rule.'}</small>}
     </div>
-    <small className="muted">{NODE_DEFS.length - ok.length} node type(s) are not available for {gameRegistry[spec.game].title}.</small>
+    <small className="muted">{NODE_DEFS.length - available.length} node type(s) are not available for {gameRegistry[spec.game].title}.</small>
   </div>;
 }
 

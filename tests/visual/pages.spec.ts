@@ -62,8 +62,7 @@ for (const [name, path] of [['shop', '/mod/shop'], ['account', '/mod/account'], 
   });
 }
 
-test('studio workspace', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'The workspace is desktop-first; mobile shows the start screen note');
+test('studio workspace', async ({ page }) => {
   await page.goto('/mod/studio');
   await page.getByTestId('template-storm').click();
   await page.getByTestId('workspace').waitFor();

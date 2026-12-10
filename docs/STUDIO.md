@@ -10,10 +10,12 @@ MOD Studio is a visual workspace for creating, testing, publishing and remixing 
 |---|---|
 | Top bar | Back to projects, title, archetype, remix attribution, autosave status, Undo/Redo, Save version, History, Export, keyboard help, ▶ Test, Publish |
 | Validation bar | Live result of the same schema and graph compiler the server uses. Publish is disabled until it is valid. |
-| Left sidebar | **Components** (market input presets and every node category), **Market** (Market Object library: built-ins and reusable project objects; customize, edit, duplicate, delete), **Variables** (custom variables and resources), **Objectives** (custom objectives, objective mode) |
+| Left sidebar | Searchable **Nodes** (market input presets and every node category), **Market** (Market Object library: built-ins and reusable project objects; customize, edit, duplicate, delete), **Variables** (custom variables and resources), **Objectives** (custom objectives, objective mode) |
 | Canvas | React Flow (MIT) editor: typed ports (● number, ◆ boolean), colour-coded categories, drag-to-connect with type and cycle checks, minimap, zoom, live values during tests |
 | Inspector | Selected node: parameters, plus an accessible input-connection selector (an alternative to dragging), duplicate and delete. Otherwise: project settings (title, description, creator, theme, accent colour, tagline, cover image), scene settings and market bindings. |
-| Bottom panel | **Game preview** (the real game shell), **Rules debugger** (issues linked to nodes, execution order, live node values), **Timeline** (each rules evaluation: market inputs, rules fired, effects applied) |
+| Bottom panel | Test settings, focused test view, stale-preview indicator, **Balance**, **Game preview** (the real game shell), **Rules debugger** (issues linked to nodes, execution order, live node values), **Timeline** (each rules evaluation: market inputs, rules fired, effects applied) |
+
+Library and Inspector toggle independently without removing graph state. The Inspector header returns to Project settings. On smaller screens, panels start closed to give the canvas room. Focus test area hides the graph while keeping the game mounted. Changes to the draft or market settings mark the previous preview until another test runs.
 
 **Keyboard shortcuts:**
 - Ctrl/⌘ Z: undo

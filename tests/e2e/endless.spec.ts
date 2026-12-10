@@ -24,7 +24,7 @@ test('Market City and Narrative Wars offer Endless; the term/turn limit disappea
   await closeTutorial(page);
   await page.locator('select').filter({ has: page.locator('option[value="endless"]') }).selectOption('endless');
   await closeTutorial(page);
-  await expect(page.locator('.wars .kicker').first()).toContainText('ENDLESS');
+  await expect(page.getByRole('group', { name: 'Turn controls' })).toContainText('Endless');
   await expect(page.locator('.objectives')).toContainText('Endless: control all 12 territories');
 });
 

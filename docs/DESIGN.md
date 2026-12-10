@@ -79,7 +79,7 @@ The implementation uses native select semantics with [customizable select stylin
 - **Brand mark:** a paper-white "M" with a gold dot.
 - **Mobile:** the top bar shows the wordmark and account; the fixed bottom tab bar (`.tabbar`) gives navigation, with the active icon in gold.
 - **Footer:** columns for brand, data attribution (Powered by CoinGecko, Data by CoinGecko API, GeckoTerminal) and ground rules, then the fine print.
-- **Studio:** the start screen sits in the normal content width. The workspace (`.studio-page:has(.workspace)`) runs full width.
+- **Studio:** the start screen uses a 1120px content width with game artwork, a guided entry, local drafts and compact examples. The workspace runs full width: searchable library, flexible graph canvas, project/node inspector, and a separate test dock. Library and Inspector collapse independently. At 900px and below, visible panels stack with the graph. The test dock offers a focused view and flags stale previews. Studio styles live in `studio.css`, including the guided flow.
 
 ## Components
 

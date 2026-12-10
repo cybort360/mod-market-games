@@ -2,6 +2,13 @@
 // (pages/studio.ts) and the React screen (studio/App.tsx) so the two stay identical.
 import type { GameId } from '../../game/registry.ts';
 
+export const STUDIO_HOME = {
+  title: 'Make a market-driven game.',
+  description: 'Start from a game type, use a template, or continue a draft. Your work saves on this device.',
+  guidedTitle: 'Build your first market rule',
+  guidedDescription: 'Change a liquidity rule, test the course, then publish your version.',
+} as const;
+
 /** One line per game type: what kind of game it is and how you win. */
 export const GAME_PITCH: Readonly<Record<GameId, string>> = {
   city: 'Turn-based city builder. Grow population, reserves, happiness and research before your term ends.',

@@ -21,16 +21,6 @@
   .demo-rule button { min-height: 44px; }
 }
 }
-@layer studio {
-.studio-guide-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); margin-block: var(--s5); }
-.studio-guide-start p, .studio-guide p { color: var(--mist); max-width: 68ch; }
-.studio-guide h2 { font-size: 19px; }
-.studio-guide > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; margin: var(--s4) 0 0; gap: var(--s5); }
-.studio-guide li { display: flex; align-items: flex-start; flex-direction: column; gap: var(--s2); min-width: 0; }
-.studio-guide li > span { color: var(--mist); }
-.studio-guide button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
-@media (max-width: 900px) { .studio-guide > ol { grid-template-columns: 1fr; } }
-}
 @layer pages {
 .session-impact { border-block: 1px solid var(--hair-strong); padding-block: var(--s5); }
 .session-impact h2 { font-size: 20px; margin-bottom: var(--s4); }

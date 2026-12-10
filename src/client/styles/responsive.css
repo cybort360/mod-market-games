@@ -3,8 +3,6 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 1599px) { .warsgrid { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) {
-  .ws-main { grid-template-columns: 1fr; height: auto; }
-  .ws-canvas { height: 440px; }
   .workflow { grid-template-columns: 1fr; }
   .flagship { grid-template-columns: 1fr 1fr; gap: var(--s5); }
   .searchbar { grid-template-columns: 1fr 1fr 1fr; }
@@ -13,6 +11,9 @@
   .stage-bar > .button { justify-self: start; }
 }
 @media (max-width: 900px) {
+  .workspace .ws-main { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+  .workspace .ws-canvas { height: 460px; }
+  .workspace .ws-left, .workspace .ws-right { max-height: 460px; }
   .shell-main, .citygrid, .warsgrid, .detailgrid, .featured { grid-template-columns: 1fr; }
   .objectives { position: static; }
   .studio { grid-template-columns: 1fr; }
